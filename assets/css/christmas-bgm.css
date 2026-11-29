@@ -1,0 +1,53 @@
+.christmas-bgm {
+  --bgm-ink: #26302b;
+  --bgm-paper: rgba(255, 252, 244, .94);
+  --bgm-line: rgba(89, 95, 77, .18);
+  position: fixed;
+  z-index: 80;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(14px + env(safe-area-inset-bottom) + var(--bgm-consent-offset, 0px));
+  color: var(--bgm-ink);
+  font: 500 13px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.christmas-bgm *, .christmas-bgm *::before, .christmas-bgm *::after { box-sizing: border-box; }
+.christmas-bgm button, .christmas-bgm input { font: inherit; }
+.christmas-bgm button { color: inherit; }
+.christmas-bgm__capsule {
+  display: flex; align-items: center; gap: 8px; min-height: 42px; max-width: min(92vw, 280px);
+  padding: 8px 13px; border: 1px solid rgba(255,255,255,.82); border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255,255,255,.88), rgba(248,241,220,.88));
+  box-shadow: 0 7px 24px rgba(27,38,31,.15), inset 0 1px 0 rgba(255,255,255,.85);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); cursor: pointer;
+}
+.christmas-bgm__note { color: #a33e36; font-size: 17px; line-height: 1; }
+.christmas-bgm__capsule-label { font-weight: 650; white-space: nowrap; }
+.christmas-bgm__status { overflow: hidden; max-width: 142px; color: #667365; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.christmas-bgm__panel {
+  position: absolute; right: 0; bottom: calc(100% + 9px); width: min(344px, calc(100vw - 24px)); max-height: min(78vh, 480px); overflow-y: auto; padding: 16px;
+  border: 1px solid rgba(255,255,255,.88); border-radius: 20px; background: var(--bgm-paper);
+  box-shadow: 0 12px 38px rgba(28,37,31,.2), inset 0 1px 0 #fff;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+.christmas-bgm__heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.christmas-bgm__eyebrow { margin: 0 0 5px; color: #9b5745; font-size: 9px; font-weight: 750; letter-spacing: .12em; }
+.christmas-bgm__heading h2 { margin: 0; color: #26302b; font: 700 17px/1.25 system-ui, sans-serif; }
+.christmas-bgm__artist { margin: 3px 0 0; color: #69736a; font-size: 12px; }
+.christmas-bgm__close { width: 30px; height: 30px; border: 1px solid var(--bgm-line); border-radius: 50%; background: rgba(255,255,255,.72); cursor: pointer; font-size: 19px !important; line-height: 1 !important; }
+.christmas-bgm__message { min-height: 18px; margin: 9px 0 5px; color: #915442; font-size: 11px; }
+.christmas-bgm__range-label { display: flex; justify-content: space-between; margin: 8px 0 2px; color: #677168; font-size: 10px; }
+.christmas-bgm__range { display: block; width: 100%; min-height: 28px; margin: 0; accent-color: #a2473d; cursor: pointer; }
+.christmas-bgm__controls { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+.christmas-bgm__play, .christmas-bgm__mute { min-height: 34px; padding: 6px 11px; border: 1px solid var(--bgm-line); border-radius: 999px; background: #fffdf8; cursor: pointer; font-size: 11px !important; font-weight: 650 !important; white-space: nowrap; }
+.christmas-bgm__play { border-color: #9a3f36; background: #9a3f36; color: #fff !important; }
+.christmas-bgm__volume-label { margin-left: auto; color: #677168; font-size: 10px; }
+.christmas-bgm__volume { width: 82px; }
+.christmas-bgm__footnote { margin: 8px 0 0; color: #7a8278; font-size: 10px; }
+.christmas-bgm button:focus-visible, .christmas-bgm input:focus-visible { outline: 2px solid #9a3f36; outline-offset: 2px; }
+@media (max-width: 480px) {
+  .christmas-bgm { right: max(10px, env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom) + var(--bgm-consent-offset, 0px)); }
+  .christmas-bgm__capsule { min-height: 40px; padding: 7px 11px; gap: 6px; }
+  .christmas-bgm__status { max-width: 112px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-bgm *, .christmas-bgm *::before, .christmas-bgm *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}

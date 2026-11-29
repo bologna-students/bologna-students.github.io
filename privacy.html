@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="analytics-consent.css">
   <script src="privacy-client.js" defer></script>
   <script src="analytics-consent.js" defer></script>
+  <link rel="stylesheet" href="/assets/css/christmas-bgm.css">
 </head>
 <body>
   <main class="privacy-shell">
@@ -27,6 +28,13 @@
       <p>项目：Bologna Students。隐私请求和联系通过本页私密表单提交；不需要公开邮箱或电话号码，也请不要填写真实姓名、学号、微信号或他人的个人信息。</p>
       <p>本项目未设独立数据保护官（DPO）；隐私请求直接由数据控制者处理。</p>
       <p class="updated">说明版本：2026-10-22 · 最后更新：2026-10-22</p>
+    </section>
+
+    <section class="privacy-card" id="christmas-music" aria-labelledby="christmas-music-heading">
+      <h2 id="christmas-music-heading">圣诞背景音乐</h2>
+      <p>启用期间，当前标签页会随机选择一首授权曲目，并通过浏览器的 sessionStorage 记住曲目、播放位置、音量、静音和播放状态，以支持站内页面跳转与刷新后的恢复。该播放状态仅留在当前标签页，不创建访客账号，不写入应用数据库，也不会发送给统计服务。正常关闭标签页后浏览器通常会清除其会话状态；浏览器恢复已关闭会话时可能恢复原状态。</p>
+      <p>播放器只请求当前选中的一首音频。浏览器可能要求先点击播放；你可以随时暂停或静音。不同 Worker 域名与主站属于独立来源，背景音乐状态不会在它们之间传递。</p>
+      <p class="updated">本节更新：2026-11-29</p>
     </section>
 
     <section class="privacy-card">
@@ -128,5 +136,6 @@
       <a href="arcade.html">← 返回 Halloween Arcade</a>
     </footer>
   </main>
+  <script defer src="/assets/js/christmas-bgm.js"></script>
 </body>
 </html>

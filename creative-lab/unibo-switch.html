@@ -217,6 +217,7 @@
     .embedded main > p.creator-credit { margin-top:2px; }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
   </style>
+  <link rel="stylesheet" href="/assets/css/christmas-bgm.css">
 </head>
 <body class="py-6 px-3 sm:px-6">
 
@@ -1762,6 +1763,20 @@
         btnAudio.setAttribute("aria-pressed", String(on));
         btnAudio.classList.toggle('is-on', on);
         btnAudioLabel.textContent = on ? '声音开' : '声音关';
+        let bgm = window.BolognaChristmasBgm;
+        if (!bgm && document.documentElement.classList.contains('embedded') && window.parent !== window) {
+          try {
+            if (window.parent.location.origin === window.location.origin) bgm = window.parent.BolognaChristmasBgm;
+          } catch (_) {}
+        }
+        if (bgm) {
+          if (on) bgm.suspend('switch-native');
+          else bgm.resume('switch-native');
+        } else if (document.documentElement.classList.contains('embedded') && window.parent !== window) {
+          window.parent.postMessage({ type: 'unibo-switch-audio', enabled: on }, window.location.origin);
+        } else {
+          window.__uniboSwitchNativeAudioEnabled = on;
+        }
       });
 
       // Auto-Cycle Loop Button
@@ -1858,5 +1873,6 @@
       startLoop();
     })();
   </script>
+  <script defer src="/assets/js/christmas-bgm.js"></script>
 </body>
 </html>
