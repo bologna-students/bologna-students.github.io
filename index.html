@@ -1595,15 +1595,17 @@
         if (pause && pause.classList.contains("ghost-reward-active")) markExtra("pause");
         if (tools && tools.classList.contains("search-treat-earned")) markExtra("candy");
       }
-      if (window.MutationObserver) {
-        var observer = new window.MutationObserver(refreshExtras);
-        [document.getElementById("treat-bag-egg"), document.querySelector("#category-5 .section-heading"), document.querySelector(".tools")].forEach(function (node) {
-          if (node) observer.observe(node, { attributes: true, attributeFilter: ["class"] });
-        });
-      } else {
-        document.addEventListener("click", function () { window.setTimeout(refreshExtras, 0); });
-        window.addEventListener("scroll", refreshExtras, { passive: true });
-        window.setInterval(refreshExtras, 500);
+      if (active()) {
+        if (typeof window.MutationObserver === "function") {
+          var observer = new window.MutationObserver(refreshExtras);
+          [document.getElementById("treat-bag-egg"), document.querySelector("#category-5 .section-heading"), document.querySelector(".tools")].forEach(function (node) {
+            if (node instanceof Element) observer.observe(node, { attributes: true, attributeFilter: ["class"] });
+          });
+        } else {
+          document.addEventListener("click", function () { window.setTimeout(refreshExtras, 0); });
+          window.addEventListener("scroll", refreshExtras, { passive: true });
+          window.setInterval(refreshExtras, 500);
+        }
       }
 
       function syncCampaign() {

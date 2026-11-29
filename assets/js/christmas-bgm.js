@@ -80,6 +80,8 @@
     let restoreTime = state.currentTime;
     let wantsPlay = state.playing;
     let autoplayBlocked = false;
+    let playbackError = false;
+    let pageActive = true;
     let expanded = false;
     let ownStartedAt = 0;
     let peerBlocked = false;
@@ -153,7 +155,7 @@
     }
 
     function save() {
-      state.currentTime = Number.isFinite(audio.currentTime) ? Math.max(0, audio.currentTime) : restoreTime;
+      state.currentTime = restoreTime || Math.max(0, audio.currentTime || 0);
       state.volume = Number.isFinite(audio.volume) ? audio.volume : state.volume;
       state.muted = audio.muted;
       state.playing = wantsPlay;
@@ -176,8 +178,8 @@
       muteButton.textContent = audio.muted ? "取消静音" : "静音";
       muteButton.setAttribute("aria-pressed", String(audio.muted));
       volume.value = String(audio.volume);
-      status.textContent = peerBlocked ? "其他标签页正在播放" : (playing ? "正在播放" : (autoplayBlocked && wantsPlay ? "点击开启" : (wantsPlay ? "准备播放" : "已暂停")));
-      message.textContent = peerBlocked ? "背景音乐正在此网站的另一个标签页播放。" :
+      status.textContent = playbackError ? "音频不可用" : peerBlocked ? "其他标签页正在播放" : (playing ? "正在播放" : (autoplayBlocked && wantsPlay ? "点击开启" : (wantsPlay ? "准备播放" : "已暂停")));
+      message.textContent = playbackError ? "音频加载或播放失败，可点击播放重试。" : peerBlocked ? "背景音乐正在此网站的另一个标签页播放。" :
         (autoplayBlocked && wantsPlay ? "浏览器需要你点击“播放”后才能开启音乐。" :
           (!storageAvailable ? "浏览器未开放会话存储；音乐状态无法跨页面保存。" : ""));
       const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
@@ -194,18 +196,18 @@
     function heartbeatStart() {
       if (!channel || heartbeat) return;
       heartbeat = setInterval(function () {
-        const now = Date.now();
         if (!audio.paused) send("heartbeat");
-        remoteSuspensions.forEach(function (at, key) { if (now - at > expiry) remoteSuspensions.delete(key); });
-        peers.forEach(function (p, key) { if (now - p.at > expiry) peers.delete(key); });
         syncPeers();
         if (localSuspensions.size) send("suspend-heartbeat", id + ":" + Array.from(localSuspensions).join(","));
         else if (audio.paused) { clearInterval(heartbeat); heartbeat = 0; }
       }, 2200);
     }
     function syncPeers() {
+      const now = Date.now();
+      remoteSuspensions.forEach(function (at, key) { if (now - at > expiry) remoteSuspensions.delete(key); });
+      peers.forEach(function (p, key) { if (now - p.at > expiry) peers.delete(key); });
       peerBlocked = Array.from(peers.values()).some(newer);
-      if (!peerBlocked && !blocked() && wantsPlay && audio.paused && !autoplayBlocked) start(false);
+      if (!peerBlocked && !blocked() && wantsPlay && audio.paused && !autoplayBlocked && !playbackError) start(false);
       render();
     }
     function onMessage(event) {
@@ -235,18 +237,29 @@
       send("claim");
       return true;
     }
+    function playbackFailed(error) {
+      autoplayBlocked = error && error.name === "NotAllowedError";
+      playbackError = !autoplayBlocked && (!error || error.name !== "AbortError");
+      send("release");
+      save();
+    }
     function start(fromGesture) {
-      if (fromGesture) autoplayBlocked = false;
+      if (!pageActive || (!fromGesture && (autoplayBlocked || playbackError))) return;
+      if (fromGesture) {
+        autoplayBlocked = false;
+        if (playbackError && audio.error) audio.load();
+        playbackError = false;
+      }
       wantsPlay = true;
       save();
       if (blocked()) { render(); return; }
       if (!claim()) return;
       let result;
       try { result = audio.play(); }
-      catch (_) { autoplayBlocked = true; render(); return; }
+      catch (error) { playbackFailed(error); return; }
       if (result && typeof result.then === "function") {
         result.then(function () { autoplayBlocked = false; heartbeatStart(); save(); })
-          .catch(function () { autoplayBlocked = true; clearInterval(heartbeat); heartbeat = 0; send("release"); save(); });
+          .catch(playbackFailed);
       } else { autoplayBlocked = false; heartbeatStart(); save(); }
       if (fromGesture) expanded = true;
       render();
@@ -290,13 +303,15 @@
     playButton.addEventListener("click", function () { if (audio.paused) start(true); else pauseByUser(); render(); });
     muteButton.addEventListener("click", function () { audio.muted = !audio.muted; save(); });
     seek.addEventListener("input", function () {
-      if (Number.isFinite(audio.duration) && audio.duration > 0) { audio.currentTime = Number(seek.value) / 1000 * audio.duration; restoreTime = audio.currentTime; save(); }
+      if (Number.isFinite(audio.duration) && audio.duration > 0) { audio.currentTime = Number(seek.value) / 1000 * audio.duration; restoreTime = 0; save(); }
     });
     volume.addEventListener("input", function () { audio.volume = Math.max(0, Math.min(1, Number(volume.value))); save(); });
     audio.addEventListener("loadedmetadata", function () {
       if (restoreTime > 0 && Number.isFinite(audio.duration) && audio.duration > 0) {
-        try { audio.currentTime = Math.min(restoreTime, Math.max(0, audio.duration - .25)); } catch (_) {}
-        restoreTime = 0;
+        try {
+          audio.currentTime = Math.min(restoreTime, Math.max(0, audio.duration - .25));
+          restoreTime = 0;
+        } catch (_) {}
       }
       render();
     });
@@ -308,6 +323,7 @@
     audio.addEventListener("volumechange", save);
     audio.addEventListener("play", function () { heartbeatStart(); render(); });
     audio.addEventListener("pause", render);
+    audio.addEventListener("error", function () { playbackFailed(audio.error); });
     audio.addEventListener("ended", function () { try { audio.currentTime = 0; } catch (_) {} save(); if (wantsPlay) start(false); });
 
     bgmController = window.BolognaChristmasBgm = {
@@ -320,18 +336,28 @@
       localSuspensions.forEach(function (reason) { send("suspend", id + ":" + reason); });
       heartbeatStart();
     }
-    const peerSweep = channel ? window.setInterval(syncPeers, 2500) : 0;
+    let peerSweep = channel ? window.setInterval(syncPeers, 2500) : 0;
     window.addEventListener("pagehide", function () {
+      pageActive = false;
       save();
       clearInterval(heartbeat);
       if (peerSweep) clearInterval(peerSweep);
       if (saveTimer) clearTimeout(saveTimer);
+      peerSweep = 0;
+      saveTimer = 0;
       heartbeat = 0;
       send("release");
       localSuspensions.forEach(function (reason) { send("resume", id + ":" + reason); });
       audio.pause();
     });
-    window.addEventListener("pageshow", function (event) { if (event.persisted && wantsPlay) start(false); });
+    window.addEventListener("pageshow", function (event) {
+      if (!event.persisted) return;
+      pageActive = true;
+      if (channel && !peerSweep) peerSweep = window.setInterval(syncPeers, 2500);
+      localSuspensions.forEach(function (reason) { send("suspend", id + ":" + reason); });
+      if (localSuspensions.size) heartbeatStart();
+      syncPeers();
+    });
     if (wantsPlay) start(false);
     render();
   }
