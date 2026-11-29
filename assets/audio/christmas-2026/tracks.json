@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "version": 1,
+  "tracks": [
+    {"id":"santa-tell-me","title":"Santa Tell Me","artist":"Ariana Grande","src":"/assets/audio/christmas-2026/santa-tell-me.mp3"},
+    {"id":"every-summertime","title":"Every Summertime","artist":"NIKI","src":"/assets/audio/christmas-2026/every-summertime.mp3"},
+    {"id":"anyone-14x","title":"Anyone (1.4×)","artist":"Crystal Bats / TRONICBOX","src":"/assets/audio/christmas-2026/anyone-14x.mp3"},
+    {"id":"last-christmas","title":"Last Christmas","artist":"Wham!","src":"/assets/audio/christmas-2026/last-christmas.mp3"},
+    {"id":"ghiblian-magic","title":"Ghiblian Magic","artist":null,"src":"/assets/audio/christmas-2026/ghiblian-magic.mp3"}
+  ]
+}

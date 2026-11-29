@@ -13,6 +13,7 @@
   <script src="christmas-editor-core.js" defer></script>
   <script src="christmas-2026.js" defer></script>
   <script src="christmas-forest-client.js" defer></script>
+  <link rel="stylesheet" href="/assets/css/christmas-bgm.css">
 </head>
 <body>
   <a class="skip" href="#workshop">跳转到圣诞树编辑器</a>
@@ -98,5 +99,6 @@
   <dialog id="forest-action-dialog" class="confirm-dialog forest-dialog"><form id="forest-action-form"><h3 id="forest-action-heading">送一颗星</h3><p id="forest-action-copy">喜欢这棵树，就送它一颗星。</p><label id="forest-report-label" hidden>举报原因<select id="forest-report-reason"><option value="personal_information">包含个人资料</option><option value="harmful_content">伤害或骚扰内容</option><option value="copyright">版权或未经授权内容</option><option value="spam">垃圾内容</option><option value="other">其他需要复核的问题</option></select></label><div id="forest-action-captcha" class="turnstile-slot"></div><p id="forest-action-message" class="forest-connection" role="status"></p><div class="dialog-buttons"><button type="button" class="btn lite" data-close-dialog="forest-action-dialog">取消</button><button type="submit" id="forest-action-confirm" class="btn dark" disabled>确认</button></div></form></dialog>
   <dialog id="forest-privacy-dialog" class="confirm-dialog forest-dialog"><form id="forest-privacy-form"><h3>我的作品与隐私请求</h3><p>作品投稿不要求注册。此浏览器保存一份仅用于证明作品所有权的随机撤回码；清除浏览器数据后可能无法恢复。隐私请求只保存作品编号、请求类型和随机回执摘要，不收集姓名或联系方式。</p><label for="forest-owned-tree">选择此浏览器提交的作品</label><select id="forest-owned-tree"></select><label for="forest-privacy-type">请求类型</label><select id="forest-privacy-type"><option value="access">获取我的投稿数据副本</option><option value="delete">请求删除我的投稿</option></select><div id="forest-privacy-captcha" class="turnstile-slot"></div><p id="forest-privacy-message" class="forest-connection" role="status"></p><div class="privacy-reference-check"><label for="forest-privacy-reference">查询请求回执</label><input id="forest-privacy-reference" autocomplete="off" maxlength="128"><button type="button" id="forest-privacy-check">查询状态</button><pre id="forest-privacy-result" hidden></pre></div><div class="dialog-buttons"><button type="button" class="btn lite" data-close-dialog="forest-privacy-dialog">关闭</button><button type="submit" id="forest-privacy-confirm" class="btn dark" disabled>提交私密请求</button></div></form></dialog>
   <dialog id="forest-detail-dialog" class="confirm-dialog forest-dialog"><div id="forest-detail-body"></div><div class="dialog-buttons"><button type="button" class="btn lite" data-close-dialog="forest-detail-dialog">关闭</button></div></dialog>
+  <script defer src="/assets/js/christmas-bgm.js"></script>
 </body>
 </html>
