@@ -1,0 +1,26 @@
+name = "bologna-christmas-forest-staging"
+main = "src/index.js"
+compatibility_date = "2026-11-03"
+workers_dev = true
+
+# Static matches bypass the Worker; API and health paths always execute it.
+[assets]
+directory = "./staging-assets"
+run_worker_first = ["/api/*", "/health"]
+
+# Values here are public configuration only. Secrets belong in Worker Secret storage.
+[vars]
+PUBLIC_ORIGIN = "https://bologna-christmas-forest-staging.REPLACE_WITH_ACCOUNT_SUBDOMAIN.workers.dev"
+PUBLIC_HOSTNAME = "bologna-christmas-forest-staging.REPLACE_WITH_ACCOUNT_SUBDOMAIN.workers.dev"
+TURNSTILE_SITE_KEY = "SET_A_STAGING_WIDGET_SITE_KEY"
+SUBMISSIONS_OPEN = "false"
+UNPUBLISHED_RETENTION_DAYS = "120"
+
+[[d1_databases]]
+binding = "FOREST_DB"
+database_name = "bologna-christmas-forest-staging"
+database_id = "REPLACE_ONLY_AFTER_SEPARATE_STAGING_APPROVAL"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["0 4 * * *"]

@@ -1,0 +1,24 @@
+name = "bologna-christmas-forest-production"
+main = "src/production.js"
+compatibility_date = "2026-11-03"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./staging-assets"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/health"]
+
+[vars]
+TURNSTILE_SITE_KEY = "0x4AAAAAAGWiSF6KxliVSw49"
+PUBLIC_ORIGIN = "https://bologna-christmas-forest-production.hongdavid0921.workers.dev"
+PUBLIC_HOSTNAME = "bologna-christmas-forest-production.hongdavid0921.workers.dev"
+MAIN_SITE_ORIGIN = "https://bologna-students.github.io"
+SUBMISSIONS_OPEN = "false"
+UNPUBLISHED_RETENTION_DAYS = "120"
+
+[[d1_databases]]
+binding = "FOREST_DB"
+database_name = "bologna-christmas-forest-production"
+database_id = "59f1c4a0-9508-4676-a912-f5ed4727c3c7"
+migrations_dir = "migrations"

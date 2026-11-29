@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow"><meta name="christmas-forest-api" content="">
+  <title>Christmas Forest · Review desk</title>
+  <link rel="stylesheet" href="christmas-forest-admin.css"><script src="christmas-forest-admin.js" defer></script>
+</head>
+<body>
+  <main class="admin-shell">
+    <a class="back-link" href="christmas-2026.html">← 返回圣诞工坊</a>
+    <header><p class="eyebrow">BOLOGNA STUDENTS · CHRISTMAS 2026</p><h1>圣诞森林审核台</h1><p>管理员会话仅保存在当前标签页，4 小时后过期。不要在公共设备上登录。</p></header>
+    <section id="admin-login-panel" class="panel">
+      <h2>管理员登录</h2><p>访问审核队列需要独立的圣诞森林管理员凭证与真人验证。此页面不会保存主凭证。</p>
+      <form id="admin-login-form"><label for="admin-token">管理员凭证</label><input id="admin-token" type="password" autocomplete="current-password" required maxlength="512"><div id="admin-login-captcha" class="captcha"></div><p id="admin-login-status" class="status" role="status"></p><button id="admin-login-button" class="primary" type="submit" disabled>登录审核台</button></form>
+    </section>
+    <section id="admin-console" hidden>
+      <div class="summary panel"><div><span>待审核作品</span><strong id="pending-count">—</strong></div><div><span>最早待审</span><strong id="oldest-wait">—</strong></div><button id="admin-logout" type="button">安全退出</button></div>
+      <nav class="tabs" aria-label="审核工作区"><button data-pane="trees" aria-pressed="true">作品</button><button data-pane="reports" aria-pressed="false">举报</button><button data-pane="privacy" aria-pressed="false">隐私请求</button><button data-pane="audit" aria-pressed="false">操作记录</button></nav>
+      <p id="admin-status" class="status" role="status"></p>
+      <section id="pane-trees" class="panel admin-pane"><div class="pane-head"><h2>投稿审核</h2><label>状态<select id="tree-queue-status"><option value="pending">待审核</option><option value="approved">已公开</option><option value="hidden">已撤下</option><option value="rejected">未通过</option></select></label></div><div id="tree-queue" class="queue"></div></section>
+      <section id="pane-reports" class="panel admin-pane" hidden><h2>举报队列</h2><div id="report-queue" class="queue"></div></section>
+      <section id="pane-privacy" class="panel admin-pane" hidden><h2>私密数据请求</h2><p class="privacy-note">只显示随机请求编号、作品编号和请求类型，不收集请求人的姓名或联系方式。处理结果会写入审计记录。</p><div id="privacy-queue" class="queue"></div></section>
+      <section id="pane-audit" class="panel admin-pane" hidden><h2>最近操作</h2><div id="audit-queue" class="queue"></div></section>
+    </section>
+    <footer>仅供授权管理员使用 · 页面公开不代表 API 公开 · 请勿复制作品所有权密钥到审核记录</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Per-machine deployment config and secret inputs never belong in Git.
+wrangler.*.local.toml
+.dev.vars*
+.env*
+.wrangler/
