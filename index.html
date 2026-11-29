@@ -852,6 +852,7 @@
     @media (max-width:520px) { .november-entry.christmas-entry { grid-template-columns:34px minmax(0,1fr) auto; gap:7px; padding:10px; } .christmas-entry-mark { width:34px; height:34px; border-radius:11px; } .christmas-entry-mark svg { width:23px; height:23px; } .christmas-entry-copy strong { font-size:14px; } .christmas-entry-copy small { font-size:10px; } .christmas-entry-action { font-size:10px; } .christmas-entry-copy { display:contents; } .christmas-entry-copy small { grid-column:2 / -1; } .christmas-entry-action { grid-column:3; grid-row:1; } .christmas-frog-row { grid-column:1 / -1; gap:3px; margin-top:2px; } .christmas-frog-portrait { width:min(34px,100%); height:35px; } }
   </style>
   <link rel="stylesheet" href="mobile-home.css">
+  <link rel="stylesheet" href="unibo-switch-home.css">
 </head>
 <body>
   <div class="halloween-atmosphere" aria-hidden="true">
@@ -883,6 +884,54 @@
         <button class="frog-a-art" id="frog-a-collect" type="button" aria-label="确认发现一只奶蛙" aria-pressed="false"><img src="assets/frog-a-halloween.webp" alt=""></button>
       </figure>
       </div>
+      <section class="unibo-switch-home" aria-labelledby="unibo-switch-home-title">
+        <div class="unibo-switch-home-copy">
+          <p class="unibo-switch-eyebrow">A STUDENT-MADE BOLOGNA CHRISTMAS</p>
+          <h2 id="unibo-switch-home-title">UNIBO SWITCH · 博洛尼亚的一天</h2>
+          <p>从清晨的咖啡，到深夜的灯光。拖动玻璃球，发现属于博洛尼亚的圣诞魔法。</p>
+          <p class="unibo-switch-credit">学生独立创作，非 UniBo 官方作品。</p>
+          <a class="unibo-switch-full-link" href="creative-lab/unibo-switch.html">打开完整体验 ↗</a>
+        </div>
+        <iframe id="unibo-switch-embed" title="UNIBO SWITCH · 博洛尼亚的一天互动体验" src="creative-lab/unibo-switch.html?embed=1" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" height="360"></iframe>
+      </section>
+      <script>
+        (() => {
+          const frame = document.getElementById('unibo-switch-embed');
+          if (!frame) return;
+          let visible = null;
+          let observerVisible = true;
+          const sendVisibility = () => {
+            const child = frame.contentWindow;
+            if (!child) return;
+            try {
+              if (child.location.origin === window.location.origin && typeof child.uniboSwitchSetFrameVisibility === 'function') {
+                child.uniboSwitchSetFrameVisibility(visible);
+                return;
+              }
+            } catch (_) {}
+            child.postMessage({ type: 'unibo-switch-visibility', visible }, window.location.origin);
+          };
+          const updateVisibility = () => {
+            const rect = frame.getBoundingClientRect();
+            const intersectsViewport = rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
+            const nextVisible = intersectsViewport && observerVisible;
+            if (nextVisible === visible) return;
+            visible = nextVisible;
+            sendVisibility();
+          };
+          frame.addEventListener('load', updateVisibility);
+          document.addEventListener('scroll', updateVisibility, { passive: true, capture: true });
+          window.addEventListener('scroll', updateVisibility, { passive: true, capture: true });
+          window.addEventListener('resize', updateVisibility, { passive: true });
+          if ('IntersectionObserver' in window) {
+            new IntersectionObserver(entries => {
+              observerVisible = entries[0].isIntersecting;
+              updateVisibility();
+            }, { threshold: 0 }).observe(frame);
+          }
+          updateVisibility();
+        })();
+      </script>
     </header>
 
     <nav class="mobile-shortcuts" aria-label="常用快捷入口">

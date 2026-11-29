@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIBO SWITCH · 博洛尼亚圣诞学习日 | Alma Mater 1088 Edition</title>
+  <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embedded");</script>
+  <style>
+    :root {
+      --bg-canvas: #eef0f3;
+      --card-bg: #e4e7ec;
+      --pill-inactive: #dfe3e8;
+      --pill-active: #1e2229;
+      --text-main: #1e2229;
+      --text-sub: #64748b;
+      --unibo-red: #bb2e29;
+      --xmas-green: #15803d;
+      --xmas-gold: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 50% 18%, rgba(187, 46, 41, 0.045) 0%, transparent 55%),
+        radial-gradient(circle at 50% 85%, rgba(21, 128, 61, 0.04) 0%, transparent 55%);
+      color: var(--text-main);
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main Pill Viewport Container (176:50) */
+    .viewport-shell {
+      position: relative;
+      width: 94vw;
+      max-width: 920px;
+      aspect-ratio: 176 / 50;
+      border-radius: 999px;
+      background: #1a1d24;
+      border: 2px solid #ffffff;
+      box-shadow:
+        0 18px 42px -12px rgba(30, 34, 41, 0.22),
+        0 4px 12px -2px rgba(30, 34, 41, 0.08),
+        inset 0 2px 6px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .viewport-shell:hover {
+      box-shadow:
+        0 22px 48px -12px rgba(187, 46, 41, 0.2),
+        0 6px 16px -2px rgba(30, 34, 41, 0.12),
+        inset 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .viewport-shell.dragging {
+      cursor: grabbing;
+    }
+
+    #glCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 999px;
+    }
+
+    .viewport-rim {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.35),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.35);
+    }
+
+    /* 5 Scene Quick-Jump Pills */
+    .scene-pill {
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #475569;
+      background: var(--pill-inactive);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .scene-pill:hover {
+      background: #d5dae1;
+      color: #1e2229;
+      transform: translateY(-1px);
+    }
+
+    .scene-pill.active {
+      background: var(--pill-active);
+      color: #ffffff;
+      font-weight: 600;
+      border-color: #1e2229;
+      box-shadow: 0 6px 16px rgba(30, 34, 41, 0.24);
+    }
+
+    /* 2x2 Telemetry Cards */
+    .tele-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 16px;
+      padding: 0.85rem 1.1rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Action Pill Buttons */
+    .action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.52rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      background: #ffffff;
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-pill:hover {
+      background: #f8fafc;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    .action-pill:active {
+      transform: translateY(0);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      transition: all 0.25s ease;
+    }
+
+    .action-pill.is-on {
+      border-color: rgba(21, 128, 61, 0.35);
+      color: #14532d;
+    }
+
+    .action-pill.is-on .status-dot {
+      background: #16a34a;
+      box-shadow: 0 0 8px rgba(22, 163, 74, 0.75);
+    }
+
+    .tabular-time {
+      font-variant-numeric: tabular-nums;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Local layout: no Tailwind runtime or external font request. */
+    body { padding: 24px 12px; }
+    main { width:100%; max-width:920px; display:flex; flex-direction:column; align-items:center; }
+    main > div:first-of-type:not(.viewport-shell) { display:inline-flex; align-items:center; gap:8px; padding:5px 14px; border-radius:999px; background:#fff; border:1px solid #e2e8f0; margin-bottom:12px; }
+    main > div:first-of-type > svg { width:16px; height:16px; }
+    main > div:first-of-type > span { font-size:11px; font-weight:700; letter-spacing:.14em; color:#bb2e29; }
+    h1 { margin:0 0 20px; font-size:clamp(20px,3vw,28px); font-weight:700; text-align:center; }
+    .viewport-shell { width:100%; margin-bottom:20px; }
+    #sceneNav { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin-bottom:20px; }
+    main > section { width:100%; max-width:820px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
+    .tele-card { min-width:0; gap:4px; }
+    .tele-card > span:first-child { font-size:10px; font-weight:600; letter-spacing:.12em; color:#64748b; }
+    .tele-card > span:last-child { font-size:14px; font-weight:600; overflow-wrap:anywhere; }
+    #teleTime { font-size:20px; }
+    #teleLens { color:#bb2e29; }
+    #switchActions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-bottom:12px; }
+    .status-dot { flex-shrink:0; }
+    main > p { font-size:12px; color:#64748b; text-align:center; margin:4px 0 0; }
+    .back-home { color:#8d3c32; font-size:12px; text-decoration:underline; margin:14px 0 0; }
+    #renderNotice { color:#75522b; }
+    .scene-pill:focus-visible,.action-pill:focus-visible,.viewport-shell:focus-visible { outline:2px solid #bb2e29; outline-offset:3px; }
+    @media(max-width:540px) { main > section { grid-template-columns:1fr; } .scene-pill { padding:.42rem .7rem; font-size:12px; } }
+    html.embedded,html.embedded body { background:transparent; min-height:0; justify-content:flex-start; }
+    html.embedded body { padding:4px 2px 6px; }
+    .embedded main > div:first-of-type:not(.viewport-shell), .embedded h1, .embedded main > section, .embedded .back-home { display:none; }
+    .embedded .viewport-shell { max-width:720px; margin-bottom:10px; }
+    .embedded #sceneNav { gap:5px; margin-bottom:8px; }
+    .embedded .scene-pill { padding:.35rem .65rem; font-size:11px; }
+    .embedded #switchActions { margin-bottom:3px; gap:8px; }
+    .embedded .action-pill { font-size:11px; padding:.35rem .75rem; }
+    .embedded main > p { font-size:11px; padding:0 6px; }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
+  </style>
+</head>
+<body class="py-6 px-3 sm:px-6">
+
+  <main class="w-full max-w-[920px] flex flex-col items-center">
+
+    <!-- Top Festive UniBo Badge -->
+    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/80 border border-slate-200/90 shadow-sm mb-3">
+      <!-- Crisp Pixel Santa Hat & Christmas Tree Icon -->
+      <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <rect x="7" y="1" width="2" height="2" fill="#f59e0b"/>
+        <rect x="6" y="3" width="4" height="2" fill="#16a34a"/>
+        <rect x="4" y="5" width="8" height="3" fill="#15803d"/>
+        <rect x="2" y="8" width="12" height="3" fill="#166534"/>
+        <rect x="5" y="6" width="1" height="1" fill="#ef4444"/>
+        <rect x="9" y="7" width="1" height="1" fill="#fde047"/>
+        <rect x="4" y="9" width="1" height="1" fill="#38bdf8"/>
+        <rect x="10" y="9" width="1" height="1" fill="#f43f5e"/>
+        <rect x="6" y="11" width="4" height="3" fill="#78350f"/>
+      </svg>
+      <span class="text-[11px] font-bold tracking-[0.18em] text-[#bb2e29] uppercase">UNIBO 1088 · BOLOGNA XMAS EDITION</span>
+    </div>
+
+    <!-- Main Heading -->
+    <h1 class="text-xl sm:text-2xl md:text-[28px] font-bold tracking-[0.04em] text-[#1e2229] text-center mb-5">
+      UNIBO SWITCH <span class="text-slate-400 mx-1">·</span> <span class="text-[#1e2229]">博洛尼亚圣诞日</span>
+    </h1>
+
+    <!-- Main Pill Viewport (176 x 50 Track) -->
+    <div id="viewportShell" class="viewport-shell mb-5" role="slider" aria-label="博洛尼亚圣诞24小时玻璃透镜" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="450" aria-valuetext="07:30" tabindex="0">
+      <canvas id="glCanvas"></canvas>
+      <div class="viewport-rim"></div>
+    </div>
+
+    <!-- 5 Quick-Jump Pill Buttons -->
+    <nav id="sceneNav" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-5" aria-label="校园场景快捷跳转">
+      <button class="scene-pill active" data-x="18">07:30 家里起床</button>
+      <button class="scene-pill" data-x="56">09:00 大学教室</button>
+      <button class="scene-pill" data-x="84">12:30 大学食堂</button>
+      <button class="scene-pill" data-x="112">15:00 图书馆</button>
+      <button class="scene-pill" data-x="138">20:30 圣诞归家</button>
+    </nav>
+
+    <!-- 2x2 Rounded Telemetry Status Cards -->
+    <section class="w-full max-w-[820px] grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+      <!-- Card 1: TIME -->
+      <div class="tele-card">
+        <span class="text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase mb-1">时间 TIME</span>
+        <span id="teleTime" class="tabular-time text-xl font-bold text-[#1e2229]">07:30</span>
+      </div>
+
+      <!-- Card 2: SCENE -->
+      <div class="tele-card">
+        <span class="text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase mb-1">场景 SCENE</span>
+        <span id="teleScene" class="text-[15px] font-semibold text-[#1e2229] truncate">博洛尼亚公寓 · 晨光</span>
+      </div>
+
+      <!-- Card 3: LENS -->
+      <div class="tele-card">
+        <span class="text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase mb-1">镜内彩蛋 LENS</span>
+        <span id="teleLens" class="text-[13.5px] font-semibold text-[#bb2e29] truncate">摩卡壶爆星 · UNIBO 1088 霓虹徽章</span>
+      </div>
+
+      <!-- Card 4: AUDIO -->
+      <div class="tele-card">
+        <span class="text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase mb-1">声音 AUDIO</span>
+        <span id="teleAudio" class="text-[13.5px] font-semibold text-slate-700 truncate">晨光破晓 · 钢片琴</span>
+      </div>
+    </section>
+
+    <!-- Audio & Auto-Loop Controls -->
+    <div id="switchActions" class="flex items-center justify-center gap-3.5 mb-4">
+      <button id="btnAudio" class="action-pill" type="button" aria-pressed="false">
+        <span class="status-dot"></span>
+        <span id="btnAudioLabel">声音关</span>
+      </button>
+
+      <button id="btnAuto" class="action-pill is-on" type="button" aria-pressed="true">
+        <span class="status-dot"></span>
+        <span id="btnAutoLabel">暂停循环</span>
+      </button>
+    </div>
+
+    <!-- Subtle Instruction Caption -->
+    <p class="text-center text-xs sm:text-[13px] text-slate-500 px-4">
+      左右拖动玻璃球或方向键推进时间 · 镜外是素描日常，镜内是圣诞全彩与守护灵彩蛋
+    </p>
+
+    <p id="renderNotice" hidden></p>
+    <a class="back-home" href="../index.html">返回 Bologna Students 学生指南</a>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * UNIBO SWITCH · 博洛尼亚圣诞日 (Alma Mater Studiorum 1088 Christmas Edition)
+     * ----------------------------------------------------------------------------
+     * Architecture:
+     * 1. Virtual Coordinate Grid: 176 x 50 units (rendered at 3x = 528 x 150 crisp
+     *    pixel-art FBO textures with NEAREST neighbor filtering).
+     * 2. Four Offscreen Pixel Buffers rendered per frame:
+     *    - outerAlbedo: Cool-slate sketch grayscale world + 1px dark outlines + snow
+     *    - outerEmission: Subtle monochrome outer specular highlights
+     *    - innerAlbedo: Vibrant high-saturation Bologna Christmas world + Easter eggs
+     *    - innerEmission: Bright emissive lights for multi-tap Bloom inside lens
+     * 3. WebGL2 Dual-FBO Fragment Shader:
+     *    - Warm top / cool bottom lighting gradient + 4x4 Bayer ordered dithering
+     *    - Spring-damper Jelly Glass Orb (velocity stretch & release bounce)
+     *    - Central 68% zero-distortion 1.16x magnification + Outer 32% thick glass
+     *      barrel refraction, RGB chromatic aberration & Fresnel specular highlights
+     *    - X-axis periodic wrapping (fract(uv.x)) across 23:30 -> 00:00 -> 07:00
+     * 4. Procedural Polyphonic Web Audio Engine with Sleigh-Bell Harmonics.
+     * ============================================================================
+     */
+
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. TIMELINE & SCENE COORDINATE MAPPING (176 x 50 Virtual Track)
+      // =========================================================================
+      const VW = 176;
+      const VH = 50;
+      const SCALE = 3; // 528 x 150 crisp pixel art buffers
+      const PW = VW * SCALE;
+      const PH = VH * SCALE;
+      const GROUND_Y = 40;
+
+      // Cross-dissolve scene boundaries
+      const SCENE_BOUNDS = [49, 74, 102, 127];
+
+      // Piecewise linear keyframe timeline mapping X in [0, 176) to minutes [0, 1440)
+      const TIME_KEYPOINTS = [
+        { x: 0,   min: 1410 }, // 23:30
+        { x: 4,   min: 1440 }, // 24:00 -> wraps to 00:00
+        { x: 4,   min: 0 },    // 00:00 Midnight Christmas Dream
+        { x: 10,  min: 240 },  // 04:00 Winter Dawn
+        { x: 14,  min: 420 },  // 07:00 Waking up
+        { x: 18,  min: 450 },  // 07:30 Preset: 家里起床
+        { x: 36,  min: 495 },  // 08:15 Moka coffee & scarf
+        { x: 49,  min: 525 },  // 08:45 Boundary 1 -> Via Zamboni Classroom
+        { x: 56,  min: 540 },  // 09:00 Preset: 大学教室
+        { x: 74,  min: 735 },  // 12:15 Boundary 2 -> ER.GO University Canteen
+        { x: 84,  min: 750 },  // 12:30 Preset: 大学食堂
+        { x: 102, min: 870 },  // 14:30 Boundary 3 -> Salaborsa Library
+        { x: 112, min: 900 },  // 15:00 Preset: 图书馆
+        { x: 119, min: 1020 }, // 17:00 Library desk lamp & dusk stars
+        { x: 127, min: 1170 }, // 19:30 Boundary 4 -> Home Night
+        { x: 138, min: 1230 }, // 20:30 Preset: 圣诞归家
+        { x: 152, min: 1365 }, // 22:45 Lights off sleep & Zzz
+        { x: 176, min: 1410 }  // 23:30 Seamless wrap to x = 0
+      ];
+
+      function wrapX(x) {
+        return ((x % VW) + VW) % VW;
+      }
+
+      function xToMinutes(rawX) {
+        const x = wrapX(rawX);
+        if (x < 4) {
+          const t = x / 4;
+          return (1410 + t * 30) % 1440;
+        }
+        for (let i = 2; i < TIME_KEYPOINTS.length - 1; i++) {
+          const a = TIME_KEYPOINTS[i];
+          const b = TIME_KEYPOINTS[i + 1];
+          if (x >= a.x && x <= b.x) {
+            const t = (b.x === a.x) ? 0 : (x - a.x) / (b.x - a.x);
+            return Math.floor(a.min + t * (b.min - a.min)) % 1440;
+          }
+        }
+        return 450;
+      }
+
+      function formatTime(totalMinutes) {
+        const m = ((Math.floor(totalMinutes) % 1440) + 1440) % 1440;
+        const hh = String(Math.floor(m / 60)).padStart(2, '0');
+        const mm = String(m % 60).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+
+      function getTelemetryState(rawX) {
+        const x = wrapX(rawX);
+        let navIndex = 0;
+        if (x >= 14 && x < 49) navIndex = 0;
+        else if (x >= 49 && x < 74) navIndex = 1;
+        else if (x >= 74 && x < 102) navIndex = 2;
+        else if (x >= 102 && x < 127) navIndex = 3;
+        else navIndex = 4;
+
+        if (x >= 14 && x < 28) {
+          return {
+            navIndex,
+            scene: '博洛尼亚公寓 · 晨光',
+            lens: '双塔雪景 · 迷你圣诞树唤醒',
+            audio: '晨光破晓 · 钢片琴',
+            audioMode: 'morning_celesta'
+          };
+        } else if (x >= 28 && x < 49) {
+          return {
+            navIndex,
+            scene: '博洛尼亚公寓 · 晨光',
+            lens: '摩卡壶爆星 · UNIBO 1088 霓虹徽章',
+            audio: '晨光破晓 · 钢片琴',
+            audioMode: 'morning_celesta'
+          };
+        } else if (x >= 49 && x < 74) {
+          return {
+            navIndex,
+            scene: 'Via Zamboni 教室 · 早课',
+            lens: '圣诞黑板驯鹿 · 30L 满绩星光',
+            audio: '课堂笔记 · 轻快八音盒',
+            audioMode: 'class_musicbox'
+          };
+        } else if (x >= 74 && x < 102) {
+          return {
+            navIndex,
+            scene: 'ER.GO 食堂 · 圣诞午餐',
+            lens: '肉酱饺子与潘妮朵妮爆星 · 圣诞橘猫',
+            audio: '食堂暖意 · 圣诞爵士',
+            audioMode: 'mensa_jazz'
+          };
+        } else if (x >= 102 && x < 118) {
+          return {
+            navIndex,
+            scene: 'Salaborsa 图书馆 · 复习',
+            lens: '戴圣诞帽的眨眼橘猫 · 馆藏巨型圣诞树',
+            audio: '馆藏静谧 · 圣诞Lo-Fi',
+            audioMode: 'library_lofi'
+          };
+        } else if (x >= 118 && x < 127) {
+          return {
+            navIndex,
+            scene: 'Salaborsa 图书馆 · 黄昏台灯',
+            lens: '圣诞星尘驯鹿灵 · 台灯专注光环',
+            audio: '馆藏静谧 · 圣诞Lo-Fi',
+            audioMode: 'library_lofi'
+          };
+        } else if (x >= 127 && x < 150) {
+          return {
+            navIndex,
+            scene: '夜归公寓 · 平安夜暖灯',
+            lens: '礼物圣诞树 · 灵蝶栖息双塔夜色',
+            audio: '平安夜曲 · 柔音钢琴',
+            audioMode: 'home_piano'
+          };
+        } else if (x >= 150 && x < 176) {
+          return {
+            navIndex,
+            scene: '熄灯入睡 · 圣诞梦境',
+            lens: '圣诞跨夜梦境球 · 弯月灵蝶与满格绿电',
+            audio: '梦境短曲 · 圣诞八音盒',
+            audioMode: 'dream_box'
+          };
+        } else if (x >= 0 && x < 8) {
+          return {
+            navIndex,
+            scene: '跨夜梦境 · 圣诞星夜',
+            lens: '圣诞雪橇剪影 · 跨夜守护灵飞翔',
+            audio: '梦境短曲 · 圣诞八音盒',
+            audioMode: 'dream_box'
+          };
+        } else {
+          return {
+            navIndex,
+            scene: '破晓新日 · 圣诞晨曦',
+            lens: '红砖拱廊晨曦 · 迎接圣诞新一天',
+            audio: '晨光破晓 · 钢片琴',
+            audioMode: 'morning_celesta'
+          };
+        }
+      }
+
+      // =========================================================================
+      // 2. PROCEDURAL POLYPHONIC WEB AUDIO SYNTHESIZER (CHRISTMAS EDITION)
+      // =========================================================================
+      class XmasAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = false;
+          this.masterGain = null;
+          this.reverbNode = null;
+          this.currentMode = 'morning_celesta';
+          this.stepIndex = 0;
+          this.lastNavIdx = 0;
+        }
+
+        init() {
+          if (this.ctx) return;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) throw new Error("Web Audio unavailable");
+          this.ctx = new AudioCtx();
+
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.0001;
+
+          // Warm cathedral / room reverb impulse response
+          const sr = this.ctx.sampleRate;
+          const len = Math.floor(sr * 1.9);
+          const impulse = this.ctx.createBuffer(2, len, sr);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = impulse.getChannelData(ch);
+            for (let i = 0; i < len; i++) {
+              const decay = Math.pow(1 - i / len, 2.5);
+              data[i] = (Math.random() * 2 - 1) * decay * 0.42;
+            }
+          }
+          this.reverbNode = this.ctx.createConvolver();
+          this.reverbNode.buffer = impulse;
+
+          const wetGain = this.ctx.createGain();
+          wetGain.gain.value = 0.36;
+
+          this.masterGain.connect(this.ctx.destination);
+          this.masterGain.connect(this.reverbNode);
+          this.reverbNode.connect(wetGain);
+          wetGain.connect(this.ctx.destination);
+
+          this.startScheduler();
+        }
+
+        toggle() {
+          if (!this.ctx) this.init();
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          this.enabled = !this.enabled;
+          const now = this.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setTargetAtTime(this.enabled ? 0.28 : 0.0001, now, 0.16);
+          return this.enabled;
+        }
+
+        setMode(mode) {
+          this.currentMode = mode;
+        }
+
+        // Delicate sleigh-bell / crystal chime on scene transition
+        playSleighChime(navIdx) {
+          if (!this.enabled || !this.ctx || navIdx === this.lastNavIdx) {
+            this.lastNavIdx = navIdx;
+            return;
+          }
+          this.lastNavIdx = navIdx;
+          const now = this.ctx.currentTime;
+          const baseFreqs = [659.25, 783.99, 880.0, 987.77, 1046.5];
+          const f = baseFreqs[navIdx % baseFreqs.length];
+
+          [f, f * 1.25].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.05);
+            g.gain.setValueAtTime(0.001, now + i * 0.05);
+            g.gain.linearRampToValueAtTime(0.065, now + i * 0.05 + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + 0.35);
+            osc.connect(g);
+            g.connect(this.masterGain);
+            osc.start(now + i * 0.05);
+            osc.stop(now + i * 0.05 + 0.38);
+          });
+        }
+
+        playVoice(freq, dur, type = 'sine', vol = 0.11, cutoff = 2600, attack = 0.02) {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(cutoff, now);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(280, cutoff * 0.45), now + dur);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + attack);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.masterGain);
+
+          osc.start(now);
+          osc.stop(now + dur + 0.04);
+        }
+
+        startScheduler() {
+          const modes = {
+            morning_celesta: {
+              // Bright Christmas morning celesta arpeggio
+              notes: [659.25, 659.25, 659.25, 523.25, 659.25, 783.99, 392.00, 523.25],
+              bass:  [130.81, 196.00, 174.61, 196.00],
+              type: 'sine',
+              cutoff: 3600,
+              dur: 0.72,
+              vol: 0.105
+            },
+            class_musicbox: {
+              // Playful Baroque/Christmas academic music box
+              notes: [523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33],
+              bass:  [130.81, 164.81, 174.61, 196.00],
+              type: 'triangle',
+              cutoff: 2400,
+              dur: 0.62,
+              vol: 0.105
+            },
+            mensa_jazz: {
+              // Warm festive trattoria jazz chords (Fmaj7 - Em7 - Dm7 - G13)
+              notes: [440.00, 523.25, 659.25, 587.33, 493.88, 587.33, 698.46, 659.25],
+              bass:  [174.61, 164.81, 146.83, 196.00],
+              type: 'triangle',
+              cutoff: 1650,
+              dur: 0.85,
+              vol: 0.115
+            },
+            library_lofi: {
+              // Cozy winter study Lo-Fi piano
+              notes: [392.00, 493.88, 587.33, 659.25, 440.00, 523.25, 659.25, 587.33],
+              bass:  [130.81, 130.81, 110.00, 146.83],
+              type: 'triangle',
+              cutoff: 1300,
+              dur: 0.95,
+              vol: 0.105
+            },
+            home_piano: {
+              // Gentle Silent Night inspired solo piano
+              notes: [392.00, 440.00, 392.00, 329.63, 392.00, 440.00, 392.00, 329.63],
+              bass:  [130.81, 130.81, 196.00, 130.81],
+              type: 'sine',
+              cutoff: 1250,
+              dur: 1.25,
+              vol: 0.11
+            },
+            dream_box: {
+              // Crystalline midnight Christmas dream box
+              notes: [783.99, 880.00, 783.99, 659.25, 1046.50, 987.77, 783.99, 659.25],
+              bass:  [130.81, 174.61, 130.81, 196.00],
+              type: 'sine',
+              cutoff: 3200,
+              dur: 1.05,
+              vol: 0.085
+            }
+          };
+
+          setInterval(() => {
+            if (!this.enabled || !this.ctx || this.ctx.state !== "running" || document.hidden) return;
+            const cfg = modes[this.currentMode] || modes.morning_celesta;
+            const idx = this.stepIndex % cfg.notes.length;
+            const note = cfg.notes[idx];
+
+            this.playVoice(note, cfg.dur, cfg.type, cfg.vol, cfg.cutoff, 0.02);
+
+            if (idx % 2 === 0) {
+              const bassNote = cfg.bass[(idx / 2) % cfg.bass.length];
+              this.playVoice(bassNote, cfg.dur * 1.8, 'sine', cfg.vol * 0.85, 500, 0.06);
+            }
+
+            // High Christmas bell overtone sparkle
+            if ((this.currentMode === 'dream_box' || this.currentMode === 'morning_celesta') && idx % 4 === 2) {
+              this.playVoice(note * 2, 0.55, 'sine', 0.028, 4500, 0.01);
+            }
+
+            this.stepIndex++;
+          }, 430);
+        }
+      }
+
+      // =========================================================================
+      // 3. DUAL-WORLD PIXEL ART ENGINE (OUTER & INNER ALBEDO + EMISSION FBOs)
+      // =========================================================================
+      class BolognaXmasRenderer {
+        constructor() {
+          // 4 Offscreen Pixel Buffers (528 x 150)
+          this.outerAlbedo = this.createCanvas();
+          this.outerEmission = this.createCanvas();
+          this.innerAlbedo = this.createCanvas();
+          this.innerEmission = this.createCanvas();
+          this.pillOverlay = this.createCanvas();
+
+          this.oACtx = this.outerAlbedo.getContext('2d');
+          this.oECtx = this.outerEmission.getContext('2d');
+          this.iACtx = this.innerAlbedo.getContext('2d');
+          this.iECtx = this.innerEmission.getContext('2d');
+          this.pCtx  = this.pillOverlay.getContext('2d');
+
+          [this.oACtx, this.oECtx, this.iACtx, this.iECtx, this.pCtx].forEach(c => {
+            c.imageSmoothingEnabled = false;
+          });
+        }
+
+        createCanvas() {
+          const c = document.createElement('canvas');
+          c.width = PW;
+          c.height = PH;
+          return c;
+        }
+
+        toSketchGray(hex, shift = 0) {
+          const c = hex.replace('#', '');
+          const r = parseInt(c.substring(0, 2), 16);
+          const g = parseInt(c.substring(2, 4), 16);
+          const b = parseInt(c.substring(4, 6), 16);
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const v = Math.max(26, Math.min(228, lum * 0.84 + 28 + shift));
+          return `rgb(${Math.round(v * 0.96)},${Math.round(v * 0.99)},${Math.round(Math.min(242, v * 1.05))})`;
+        }
+
+        px(ctx, x, y, w, h, color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(
+            Math.round(x * SCALE),
+            Math.round(y * SCALE),
+            Math.max(1, Math.round(w * SCALE)),
+            Math.max(1, Math.round(h * SCALE))
+          );
+        }
+
+        // Foreground element with crisp 1px dark outline
+        pxBox(ctx, x, y, w, h, fill, outline = '#1b1e28') {
+          this.px(ctx, x, y, w, h, outline);
+          if (w > 1.4 && h > 1.4) {
+            this.px(ctx, x + 0.35, y + 0.35, w - 0.7, h - 0.7, fill);
+          }
+        }
+
+        // Draw Bologna Due Torri (Asinelli & Garisenda Towers) silhouette in window
+        drawBolognaTowers(ctx, wx, wy, ww, wh, isInner, isNight) {
+          // Terracotta rooftops at bottom of window
+          this.px(ctx, wx, wy + wh - 3, ww, 3, isInner ? '#b91c1c' : this.toSketchGray('#991b1b'));
+          // Torre degli Asinelli (tall tower)
+          this.px(ctx, wx + 3, wy + 2, 2.2, wh - 4, isInner ? '#9a3412' : this.toSketchGray('#7c2d12'));
+          // Torre Garisenda (shorter leaning tower)
+          this.px(ctx, wx + 6.2, wy + 6, 2.0, wh - 8, isInner ? '#c2410c' : this.toSketchGray('#9a3412'));
+          if (isInner && isNight) {
+            // Golden star shining above Asinelli Tower
+            this.px(ctx, wx + 3.6, wy + 0.8, 1, 1, '#fde047');
+          }
+        }
+
+        // Draw UNIBO 1088 Christmas Neon Crest on wall
+        drawUniboCrest(ctx, emCtx, x, y, isInner, timeSec) {
+          this.px(ctx, x, y, 16, 9, isInner ? '#450a0a' : '#334155');
+          if (isInner) {
+            const pulse = Math.sin(timeSec * 4) > 0 ? '#fde047' : '#34d399';
+            this.px(ctx, x, y, 16, 0.8, '#ef4444');
+            this.px(ctx, x, y + 8.2, 16, 0.8, '#16a34a');
+            this.px(ctx, x, y, 0.8, 9, pulse);
+            this.px(ctx, x + 15.2, y, 0.8, 9, pulse);
+            if (emCtx) {
+              this.px(emCtx, x, y, 16, 9, 'rgba(239, 68, 68, 0.7)');
+            }
+          } else {
+            this.px(ctx, x, y, 16, 0.8, '#64748b');
+            this.px(ctx, x, y + 8.2, 16, 0.8, '#64748b');
+          }
+
+          // Pixel text "1088"
+          const col = isInner ? '#fef08a' : '#94a3b8';
+          // 1
+          this.px(ctx, x + 2.5, y + 2.5, 1, 4.5, col);
+          // 0
+          this.px(ctx, x + 4.8, y + 2.5, 2.5, 0.8, col);
+          this.px(ctx, x + 4.8, y + 6.2, 2.5, 0.8, col);
+          this.px(ctx, x + 4.8, y + 2.5, 0.8, 4.5, col);
+          this.px(ctx, x + 6.5, y + 2.5, 0.8, 4.5, col);
+          // 8
+          this.px(ctx, x + 8.5, y + 2.5, 2.5, 0.8, col);
+          this.px(ctx, x + 8.5, y + 4.3, 2.5, 0.8, col);
+          this.px(ctx, x + 8.5, y + 6.2, 2.5, 0.8, col);
+          this.px(ctx, x + 8.5, y + 2.5, 0.8, 4.5, col);
+          this.px(ctx, x + 10.2, y + 2.5, 0.8, 4.5, col);
+          // 8
+          this.px(ctx, x + 12.2, y + 2.5, 2.5, 0.8, col);
+          this.px(ctx, x + 12.2, y + 4.3, 2.5, 0.8, col);
+          this.px(ctx, x + 12.2, y + 6.2, 2.5, 0.8, col);
+          this.px(ctx, x + 12.2, y + 2.5, 0.8, 4.5, col);
+          this.px(ctx, x + 13.9, y + 2.5, 0.8, 4.5, col);
+        }
+
+        // Draw Pixel Christmas Tree with animated ornaments & star
+        drawChristmasTree(ctx, emCtx, cx, baseY, height, isInner, timeSec) {
+          const tiers = 3;
+          const trunkH = Math.max(2, height * 0.18);
+          // Trunk
+          this.px(ctx, cx - 1, baseY - trunkH, 2, trunkH, isInner ? '#78350f' : '#475569');
+
+          const foliageH = height - trunkH - 1.5;
+          for (let t = 0; t < tiers; t++) {
+            const topY = baseY - trunkH - foliageH + (t * foliageH * 0.28);
+            const tierH = foliageH * 0.48;
+            const maxW = (t + 1.4) * (height * 0.26);
+            this.px(
+              ctx,
+              cx - maxW / 2,
+              topY,
+              maxW,
+              tierH,
+              isInner ? (t % 2 === 0 ? '#15803d' : '#166534') : this.toSketchGray('#166534')
+            );
+          }
+
+          // Top Golden Star
+          const starY = baseY - height;
+          this.px(ctx, cx - 0.8, starY, 1.6, 1.6, isInner ? '#fde047' : '#cbd5e1');
+          if (isInner && emCtx) {
+            this.px(emCtx, cx - 0.8, starY, 1.6, 1.6, '#fde047');
+            // Blinking ornaments
+            const blink = Math.floor(timeSec * 3) % 2 === 0;
+            this.px(ctx, cx - 1.5, baseY - trunkH - 3, 1, 1, blink ? '#ef4444' : '#38bdf8');
+            this.px(ctx, cx + 1.2, baseY - trunkH - 5, 1, 1, blink ? '#fde047' : '#f43f5e');
+            this.px(ctx, cx - 0.5, baseY - trunkH - 7, 1, 1, '#34d399');
+            this.px(emCtx, cx - 1.5, baseY - trunkH - 3, 1, 1, blink ? '#ef4444' : '#38bdf8');
+            this.px(emCtx, cx + 1.2, baseY - trunkH - 5, 1, 1, blink ? '#fde047' : '#f43f5e');
+          }
+        }
+
+        // Draw Christmas Stardust Spirit (Reindeer-Butterfly Guardian)
+        drawChristmasSpirit(ctx, emCtx, bx, by, timeSec, scaleMult = 1.0) {
+          const flap = Math.sin(timeSec * 13);
+          const span = Math.max(1.2, (2.5 + flap * 1.3) * scaleMult);
+          const gold = '#fde047';
+          const emerald = '#34d399';
+          const crimson = '#fb7185';
+
+          // Luminous wings
+          this.px(ctx, bx - span, by - 1.4 * scaleMult, span, 1.8 * scaleMult, gold);
+          this.px(ctx, bx + 0.8 * scaleMult, by - 1.4 * scaleMult, span, 1.8 * scaleMult, gold);
+          this.px(ctx, bx - span * 0.7, by + 0.5 * scaleMult, span * 0.7, 1.4 * scaleMult, emerald);
+          this.px(ctx, bx + 0.8 * scaleMult, by + 0.5 * scaleMult, span * 0.7, 1.4 * scaleMult, emerald);
+          // Reindeer antlers & glowing red nose core
+          this.px(ctx, bx, by - 1.2 * scaleMult, 0.8 * scaleMult, 3 * scaleMult, '#ffffff');
+          this.px(ctx, bx + 0.4 * scaleMult, by - 0.5 * scaleMult, 0.8 * scaleMult, 0.8 * scaleMult, crimson);
+
+          if (emCtx) {
+            this.px(emCtx, bx - span, by - 1.4 * scaleMult, span, 1.8 * scaleMult, gold);
+            this.px(emCtx, bx + 0.8 * scaleMult, by - 1.4 * scaleMult, span, 1.8 * scaleMult, gold);
+            this.px(emCtx, bx, by - 1.2 * scaleMult, 0.8 * scaleMult, 3 * scaleMult, '#ffffff');
+          }
+        }
+
+        // Draw subtle falling snowflakes across scene
+        drawSnowflakes(ctx, startX, width, timeSec, color) {
+          for (let i = 0; i < 10; i++) {
+            const sx = startX + ((i * 7.3 + Math.sin(timeSec + i) * 1.5 + width) % width);
+            const sy = ((timeSec * (4 + (i % 3)) + i * 5.1) % (GROUND_Y - 2));
+            this.px(ctx, sx, sy, 0.8, 0.8, color);
+          }
+        }
+
+        render(orbX, timeSec, minutes) {
+          const oA = this.oACtx;
+          const oE = this.oECtx;
+          const iA = this.iACtx;
+          const iE = this.iECtx;
+
+          oA.clearRect(0, 0, PW, PH);
+          iA.clearRect(0, 0, PW, PH);
+          oE.fillStyle = '#000000';
+          oE.fillRect(0, 0, PW, PH);
+          iE.fillStyle = '#000000';
+          iE.fillRect(0, 0, PW, PH);
+
+          // ===================================================================
+          // ACT 1: BOLOGNA TERRACOTTA APARTMENT · CHRISTMAS MORNING (x: 14..49)
+          // ===================================================================
+          this.px(oA, 14, 0, 35, GROUND_Y, this.toSketchGray('#e7d8c9'));
+          this.px(iA, 14, 0, 35, GROUND_Y, '#f3e5d8');
+          this.px(oA, 14, GROUND_Y - 2, 35, 2, this.toSketchGray('#9c6644'));
+          this.px(iA, 14, GROUND_Y - 2, 35, 2, '#b07d62');
+
+          // UNIBO 1088 Crest Poster on Left Wall
+          this.drawUniboCrest(oA, oE, 16, 10, false, timeSec);
+          this.drawUniboCrest(iA, iE, 16, 10, true, timeSec);
+
+          // Window with Shutters + Bologna Due Torri (Two Towers) in snow
+          this.pxBox(oA, 34, 6, 13, 16, this.toSketchGray('#bae6fd'));
+          this.pxBox(iA, 34, 6, 13, 16, '#7dd3fc');
+          this.drawBolognaTowers(oA, 35, 7, 11, 14, false, false);
+          this.drawBolognaTowers(iA, 35, 7, 11, 14, true, false);
+          this.drawSnowflakes(oA, 35, 11, timeSec, '#f8fafc');
+          this.drawSnowflakes(iA, 35, 11, timeSec, '#ffffff');
+          // Venetian blind slats at top
+          this.px(oA, 35, 7.5, 11, 0.8, '#cbd5e1');
+          this.px(iA, 35, 7.5, 11, 0.8, '#ffffff');
+
+          // Cozy Bed (x = 17..31)
+          this.pxBox(oA, 17, 32, 14, 8, this.toSketchGray('#94a3b8'));
+          this.pxBox(iA, 17, 32, 14, 8, '#dc2626'); // Festive red duvet
+          this.pxBox(oA, 18, 30, 4.5, 2.5, '#f1f5f9');
+          this.pxBox(iA, 18, 30, 4.5, 2.5, '#ffffff');
+          this.px(iA, 23, 32, 7.5, 7, '#15803d'); // Green plaid throw
+
+          // Kitchen Counter & Italian Moka Pot + Tabletop Mini Xmas Tree (x = 36..48)
+          this.pxBox(oA, 36, 29, 12, 11, this.toSketchGray('#78350f'));
+          this.pxBox(iA, 36, 29, 12, 11, '#92400e');
+          // Mini Christmas tree on counter
+          this.drawChristmasTree(oA, oE, 39, 29, 8.5, false, timeSec);
+          this.drawChristmasTree(iA, iE, 39, 29, 8.5, true, timeSec);
+          // Classic Italian Octagonal Moka Espresso Pot
+          this.pxBox(oA, 43.5, 25, 3.2, 4, '#94a3b8');
+          this.pxBox(iA, 43.5, 25, 3.2, 4, '#e2e8f0');
+          this.px(iA, 44.5, 24, 1.2, 1, '#ef4444');
+
+          // ===================================================================
+          // ACT 2: VIA ZAMBONI UNIBO CLASSROOM · MORNING LECTURE (x: 49..74)
+          // ===================================================================
+          this.px(oA, 49, 0, 25, GROUND_Y, this.toSketchGray('#e2e8f0'));
+          this.px(iA, 49, 0, 25, GROUND_Y, '#fef3c7');
+          // Bologna Red-Brick Arched Portico Window (left of blackboard)
+          this.pxBox(oA, 50.5, 7, 7, 16, this.toSketchGray('#cbd5e1'));
+          this.pxBox(iA, 50.5, 7, 7, 16, '#38bdf8');
+          this.px(iA, 50.5, 7, 7, 2.5, '#b91c1c'); // Terracotta arch top
+          this.drawSnowflakes(iA, 51, 6, timeSec, '#ffffff');
+          // Festive golden garland above window
+          this.px(iA, 50.5, 9.5, 7, 1, '#16a34a');
+          this.px(iA, 52, 9.5, 1, 1, '#fde047');
+          this.px(iA, 55, 9.5, 1, 1, '#ef4444');
+          this.px(iE, 52, 9.5, 1, 1, '#fde047');
+
+          // Lecture Hall Blackboard (x = 59..72, y = 7..21)
+          this.pxBox(oA, 59, 7, 13.5, 14, '#334155');
+          this.pxBox(iA, 59, 7, 13.5, 14, '#064e3b');
+          // Outer: chalk math/finance curves
+          this.px(oA, 61, 11, 8, 0.7, '#cbd5e1');
+          this.px(oA, 61, 14, 6, 0.7, '#94a3b8');
+          this.px(oA, 61, 17, 9, 0.7, '#cbd5e1');
+          // Inner: Glowing Chalk Christmas Tree + Rudolph Reindeer!
+          this.drawChristmasTree(iA, iE, 63, 19.5, 10, true, timeSec);
+          // Mini Rudolph Reindeer on right of board
+          this.px(iA, 67.5, 15, 3, 2.2, '#d97706');
+          this.px(iA, 69.8, 13.5, 1.8, 1.8, '#d97706');
+          this.px(iA, 71.2, 14.2, 0.9, 0.9, '#ef4444'); // Glowing red nose
+          this.px(iE, 71.2, 14.2, 0.9, 0.9, '#ef4444');
+
+          // Wooden Lecture Desk
+          this.pxBox(oA, 52, 31, 19, 9, this.toSketchGray('#92400e'));
+          this.pxBox(iA, 52, 31, 19, 9, '#b45309');
+
+          // ===================================================================
+          // ACT 3: ER.GO UNIVERSITY CANTEEN · CHRISTMAS LUNCH (x: 74..102)
+          // ===================================================================
+          this.px(oA, 74, 0, 28, GROUND_Y, this.toSketchGray('#f1f5f9'));
+          this.px(iA, 74, 0, 28, GROUND_Y, '#fffbeb');
+
+          // "MENSA" Illuminated Signboard (x = 77, y = 5)
+          this.pxBox(oA, 77, 5, 22, 6, '#334155');
+          this.pxBox(iA, 77, 5, 22, 6, '#991b1b');
+          // Festive garlands flanking MENSA sign
+          this.px(iA, 75, 6, 2, 4, '#15803d');
+          this.px(iA, 99, 6, 2, 4, '#15803d');
+          // Pixel letters "MENSA"
+          const mCol = '#fde047';
+          this.px(iA, 79.5, 6.8, 0.8, 2.6, mCol);
+          this.px(iA, 81.2, 6.8, 0.8, 2.6, mCol);
+          this.px(iA, 83.2, 6.8, 2.0, 2.6, mCol);
+          this.px(iA, 86.4, 6.8, 2.0, 2.6, mCol);
+          this.px(iA, 89.6, 6.8, 2.0, 2.6, mCol);
+          this.px(iA, 92.8, 6.8, 2.2, 2.6, mCol);
+          this.px(iE, 78, 6, 20, 4, 'rgba(253, 224, 71, 0.45)');
+
+          // Canteen Serving Counter & Christmas Wreath (x = 76..100)
+          this.pxBox(oA, 76, 29, 24, 11, this.toSketchGray('#cbd5e1'));
+          this.pxBox(iA, 76, 29, 24, 11, '#e11d48');
+          this.px(iA, 76, 29, 24, 2, '#fef08a');
+
+          // Christmas Wreath on wall
+          this.pxBox(oA, 93, 14, 6, 6, this.toSketchGray('#166534'));
+          this.pxBox(iA, 93, 14, 6, 6, '#16a34a');
+          this.px(iA, 95, 16, 2, 2, '#fffbeb');
+          this.px(iA, 95.2, 13.5, 1.6, 1.2, '#ef4444');
+
+          // Cute Santa Orange Cat Mascot sitting on canteen counter! (x = 94, y = 24)
+          this.pxBox(iA, 93.5, 24.5, 4.5, 4.5, '#fb923c');
+          this.px(iA, 94, 23, 3.5, 1.5, '#ef4444'); // Santa hat
+          this.px(iA, 95.2, 22.2, 1.2, 1, '#ffffff'); // Pom-pom
+          const catEyeBlink = Math.sin(timeSec * 3.5) > 0.9;
+          if (!catEyeBlink) {
+            this.px(iA, 94.5, 26, 0.8, 0.8, '#0f172a');
+            this.px(iA, 96.5, 26, 0.8, 0.8, '#0f172a');
+          }
+
+          // ===================================================================
+          // ACT 4: SALABORSA LIBRARY · CHRISTMAS STUDY SESSION (x: 102..127)
+          // ===================================================================
+          const isDuskLamp = orbX >= 118 && orbX < 127;
+          this.px(oA, 102, 0, 25, GROUND_Y, this.toSketchGray('#cbd5e1'));
+          this.px(iA, 102, 0, 25, GROUND_Y, isDuskLamp ? '#1e1b4b' : '#fef3c7');
+
+          // Tall Library Bookshelves on left (x = 103..109)
+          this.pxBox(oA, 103, 5, 6.5, 35, this.toSketchGray('#78350f'));
+          this.pxBox(iA, 103, 5, 6.5, 35, '#78350f');
+          for (let sy = 8; sy < 36; sy += 6) {
+            this.px(oA, 104, sy, 4.5, 3, '#94a3b8');
+            this.px(iA, 104, sy, 1.5, 3.5, '#ef4444');
+            this.px(iA, 105.7, sy, 1.5, 3.5, '#16a34a');
+            this.px(iA, 107.4, sy, 1.5, 3.5, '#3b82f6');
+          }
+
+          // Salaborsa Glass Atrium Window (x = 111..125, y = 5..21)
+          this.pxBox(oA, 111, 5, 14, 16, this.toSketchGray('#bae6fd'));
+          this.pxBox(iA, 111, 5, 14, 16, isDuskLamp ? '#0f172a' : '#7dd3fc');
+          if (isDuskLamp) {
+            this.px(iA, 113, 8, 1, 1, '#fde047');
+            this.px(iA, 121, 10, 1, 1, '#ffffff');
+            this.px(iA, 117, 13, 1, 1, '#38bdf8');
+            this.px(iE, 113, 8, 1, 1, '#fde047');
+          }
+          this.drawSnowflakes(iA, 111.5, 13, timeSec, '#ffffff');
+
+          // Giant Sparkling Salaborsa Library Christmas Tree (x = 122, y = 40)
+          this.drawChristmasTree(oA, oE, 123, GROUND_Y, 17, false, timeSec);
+          this.drawChristmasTree(iA, iE, 123, GROUND_Y, 17, true, timeSec);
+
+          // Study Desk, Desk Lamp & Laptop with Blinking Santa Cat Screen
+          this.pxBox(oA, 110, 31, 11, 9, this.toSketchGray('#92400e'));
+          this.pxBox(iA, 110, 31, 11, 9, '#b45309');
+
+          // Desk Lamp (turns on warm golden focus glow at 17:00+)
+          this.px(oA, 119, 25, 0.8, 6, '#334155');
+          this.px(iA, 119, 25, 0.8, 6, '#475569');
+          this.pxBox(oA, 117.5, 23.5, 3.5, 2, '#cbd5e1');
+          this.pxBox(iA, 117.5, 23.5, 3.5, 2, isDuskLamp ? '#fde047' : '#94a3b8');
+          if (isDuskLamp) {
+            iA.fillStyle = 'rgba(253, 224, 71, 0.25)';
+            iA.beginPath();
+            iA.moveTo(117.5 * SCALE, 25.5 * SCALE);
+            iA.lineTo(121 * SCALE, 25.5 * SCALE);
+            iA.lineTo(123 * SCALE, 31 * SCALE);
+            iA.lineTo(114 * SCALE, 31 * SCALE);
+            iA.closePath();
+            iA.fill();
+            this.px(iE, 118, 24.5, 2.5, 1.5, '#fde047');
+          }
+
+          // Laptop Screen -> Inner Lens shows Blinking Santa Orange Cat!
+          this.pxBox(oA, 113, 26, 4.5, 5, '#334155');
+          this.pxBox(iA, 113, 26, 4.5, 5, '#0f172a');
+          this.px(iA, 113.8, 27.5, 2.8, 2.2, '#fb923c'); // Cat face
+          this.px(iA, 114.0, 26.5, 2.4, 1.0, '#ef4444'); // Tiny Santa hat
+          if (!catEyeBlink) {
+            this.px(iA, 114.3, 28.2, 0.6, 0.6, '#fef08a');
+            this.px(iA, 115.6, 28.2, 0.6, 0.6, '#fef08a');
+            this.px(iE, 114.3, 28.2, 0.6, 0.6, '#fef08a');
+          }
+
+          // ===================================================================
+          // ACT 5: NIGHT APARTMENT & CHRISTMAS DREAM (x: 127..176 & 0..14)
+          // ===================================================================
+          const isLightsOff = orbX >= 150 || orbX < 8;
+          const isDawn = orbX >= 8 && orbX < 14;
+
+          [{ sx: 127, sw: 49 }, { sx: 0, sw: 14 }].forEach(seg => {
+            this.px(oA, seg.sx, 0, seg.sw, GROUND_Y, this.toSketchGray(isLightsOff ? '#334155' : '#64748b'));
+            let wallCol = '#2e1065';
+            if (!isLightsOff && !isDawn) wallCol = '#3b0764';
+            if (isDawn) wallCol = '#701a75';
+            this.px(iA, seg.sx, 0, seg.sw, GROUND_Y, wallCol);
+          });
+
+          // UNIBO 1088 Crest in Night Apartment
+          this.drawUniboCrest(oA, oE, 129, 10, false, timeSec);
+          this.drawUniboCrest(iA, iE, 129, 10, true, timeSec);
+
+          // Full Glowing Christmas Tree with Wrapped Presents (x = 148, y = 40)
+          this.drawChristmasTree(oA, oE, 148, GROUND_Y, 16, false, timeSec);
+          this.drawChristmasTree(iA, iE, 148, GROUND_Y, 16, true, timeSec);
+          // Gift boxes under tree
+          this.pxBox(iA, 144.5, 37.5, 2.5, 2.5, '#ef4444');
+          this.px(iA, 145.5, 37.5, 0.6, 2.5, '#fde047');
+          this.pxBox(iA, 149.5, 38, 2.5, 2, '#38bdf8');
+          this.px(iA, 150.5, 38, 0.6, 2, '#ffffff');
+
+          // Night Window with Snowy Due Torri (x = 161..174)
+          this.pxBox(oA, 161, 6, 13, 16, '#1e293b');
+          this.pxBox(iA, 161, 6, 13, 16, isDawn ? '#fb7185' : '#090d16');
+          this.drawBolognaTowers(oA, 162, 7, 11, 14, false, true);
+          this.drawBolognaTowers(iA, 162, 7, 11, 14, true, true);
+          this.drawSnowflakes(iA, 162, 11, timeSec, '#ffffff');
+
+          // Night Bed (x = 155..171)
+          this.pxBox(oA, 155, 32, 16, 8, this.toSketchGray('#475569'));
+          this.pxBox(iA, 155, 32, 16, 8, '#be123c');
+          this.pxBox(iA, 165, 30, 5, 2.5, '#f8fafc');
+
+          // ===================================================================
+          // UNIFIED GROUND BASELINE (y = 40..50)
+          // ===================================================================
+          this.px(oA, 0, GROUND_Y, VW, VH - GROUND_Y, this.toSketchGray('#475569'));
+          this.px(oA, 0, GROUND_Y, VW, 1, '#1e293b');
+
+          this.px(iA, 0, GROUND_Y, VW, VH - GROUND_Y, '#292524');
+          this.px(iA, 0, GROUND_Y, VW, 1, '#0c0a09');
+          for (let tx = 0; tx < VW; tx += 8) {
+            this.px(iA, tx, GROUND_Y + 2, 1, VH - GROUND_Y - 2, 'rgba(255,255,255,0.06)');
+          }
+
+          // ===================================================================
+          // PROTAGONIST LOCKED TO ORB CENTER & CHRISTMAS EASTER EGGS
+          // ===================================================================
+          this.renderStudentAndEasterEggs(oA, iA, iE, orbX, timeSec);
+        }
+
+        renderStudentAndEasterEggs(oA, iA, iE, orbX, timeSec) {
+          const px = wrapX(orbX);
+          const bob = Math.abs(Math.sin(timeSec * 4.5)) * 0.65;
+
+          let act = 0;
+          if (px >= 14 && px < 49) act = 0;
+          else if (px >= 49 && px < 74) act = 1;
+          else if (px >= 74 && px < 102) act = 2;
+          else if (px >= 102 && px < 127) act = 3;
+          else act = 4;
+
+          // Smooth cross-dissolve alpha at act transitions (x = 49, 74, 102, 127)
+          let dissolve = 1.0;
+          for (const b of SCENE_BOUNDS) {
+            const d = Math.abs(px - b);
+            if (d < 2.2) dissolve = 0.45 + 0.55 * (d / 2.2);
+          }
+
+          oA.save();
+          iA.save();
+          oA.globalAlpha = dissolve;
+          iA.globalAlpha = dissolve;
+
+          const isDreamSleeping = (act === 4 && (px >= 150 || px < 8));
+
+          if (isDreamSleeping) {
+            // -----------------------------------------------------------------
+            // SLEEPING POSE + CHRISTMAS DREAM ORB INSIDE LENS
+            // -----------------------------------------------------------------
+            this.pxBox(oA, px - 5, 31, 10, 4, this.toSketchGray('#94a3b8'));
+            this.pxBox(oA, px - 3, 29.5, 4, 3.5, '#f1f5f9');
+            const zShift = (timeSec * 3) % 5;
+            this.px(oA, px + 2, 26 - zShift, 1.4, 1.4, '#cbd5e1');
+            this.px(oA, px + 4.5, 24 - zShift * 1.2, 1.1, 1.1, '#94a3b8');
+
+            // Inner Lens: Christmas Dream Orb!
+            const dCX = px;
+            const dCY = 23.5;
+            iA.fillStyle = 'rgba(76, 29, 149, 0.55)';
+            iA.beginPath();
+            iA.arc(dCX * SCALE, dCY * SCALE, 13.5 * SCALE, 0, Math.PI * 2);
+            iA.fill();
+
+            // Golden Crescent Moon
+            this.px(iA, dCX - 4.5, dCY - 5, 4, 6, '#fde047');
+            this.px(iA, dCX - 3.0, dCY - 4, 3, 4, '#4c1d95');
+            this.px(iE, dCX - 4.5, dCY - 5, 4, 6, '#fde047');
+
+            // Santa Sleigh Silhouette flying across moon!
+            const sleighX = dCX + 1.5 + Math.sin(timeSec * 2) * 1.5;
+            this.px(iA, sleighX, dCY - 3.5, 3.5, 1.5, '#ef4444');
+            this.px(iA, sleighX + 4, dCY - 4, 1.5, 1.2, '#fbbf24');
+
+            // Dream Clouds & Cozy Little Home Icon
+            this.px(iA, dCX - 8.5, dCY + 3.5, 6.5, 2, '#f8fafc');
+            this.px(iA, dCX + 2.5, dCY + 2.5, 6.5, 2, '#e0e7ff');
+
+            // Full Green Battery (满格绿电) at top of dream
+            this.pxBox(iA, dCX - 3, dCY - 11.5, 6, 2.8, '#064e3b');
+            this.px(iA, dCX - 2.3, dCY - 10.8, 4.6, 1.4, '#34d399');
+            this.px(iE, dCX - 2.3, dCY - 10.8, 4.6, 1.4, '#34d399');
+
+            // Orbiting Christmas Stardust Guardian Spirit
+            const ang = timeSec * 2.2;
+            const bx = dCX + Math.cos(ang) * 7.8;
+            const by = dCY + Math.sin(ang) * 5.5;
+            this.drawChristmasSpirit(iA, iE, bx, by, timeSec, 1.15);
+
+          } else {
+            // -----------------------------------------------------------------
+            // STUDENT CHARACTER & SCENE-SPECIFIC CHRISTMAS EASTER EGGS
+            // -----------------------------------------------------------------
+            const isSeated = (act === 1) || (act === 3) || (act === 4 && px < 150);
+            const charY = isSeated ? 26 : (23 - bob * 0.5);
+
+            // Legs
+            if (isSeated) {
+              this.pxBox(oA, px - 2, 34, 5, 3, this.toSketchGray('#1e293b'));
+              this.pxBox(iA, px - 2, 34, 5, 3, '#1d4ed8');
+              this.pxBox(oA, px + 2, 34, 2, 6, this.toSketchGray('#1e293b'));
+              this.pxBox(iA, px + 2, 34, 2, 6, '#1e40af');
+            } else {
+              const step = Math.sin(timeSec * 6) * 0.8;
+              this.pxBox(oA, px - 2.2, 33, 2, 7, this.toSketchGray('#1e293b'));
+              this.pxBox(oA, px + 0.4, 33, 2, 7, this.toSketchGray('#1e293b'));
+              this.pxBox(iA, px - 2.2 + step * 0.3, 33, 2, 7, '#1d4ed8');
+              this.pxBox(iA, px + 0.4 - step * 0.3, 33, 2, 7, '#1e40af');
+            }
+
+            // Sweater / Hoodie (UniBo Crimson Red & Festive Green Scarf!)
+            const sweaterCol = (act === 1 || act === 3) ? '#bb2e29' : '#dc2626';
+            this.pxBox(oA, px - 3, charY + 4, 6, 6.5, this.toSketchGray(sweaterCol));
+            this.pxBox(iA, px - 3, charY + 4, 6, 6.5, sweaterCol);
+            // Striped Red-Green Christmas Scarf
+            this.px(iA, px - 3.2, charY + 3.6, 6.4, 1.3, '#16a34a');
+            this.px(iA, px + 1.2, charY + 4.8, 1.4, 3.2, '#16a34a');
+            this.px(iA, px + 1.2, charY + 5.8, 1.4, 0.8, '#fde047');
+
+            // Head & Hair
+            this.pxBox(oA, px - 2.8, charY - 1.5, 5.6, 5.5, this.toSketchGray('#fed7aa'));
+            this.pxBox(iA, px - 2.8, charY - 1.5, 5.6, 5.5, '#ffedd5');
+            this.px(oA, px - 3, charY - 2, 6, 2.2, '#1e293b');
+            this.px(iA, px - 3, charY - 2, 6, 2.2, '#0f172a');
+            // Eyes
+            this.px(oA, px + 1, charY + 1, 1, 1, '#0f172a');
+            this.px(iA, px + 1, charY + 1, 1, 1, '#0f172a');
+
+            // Festive Santa Hat inside Inner Lens!
+            this.px(iA, px - 3.2, charY - 2.6, 6.4, 1.1, '#ffffff');
+            this.px(iA, px - 2.5, charY - 4.4, 4.5, 1.8, '#ef4444');
+            this.px(iA, px - 3.4, charY - 3.8, 1.3, 1.3, '#ffffff');
+
+            // ---------------------------------------------------------------
+            // ACT-SPECIFIC EASTER EGGS
+            // ---------------------------------------------------------------
+            if (act === 0) {
+              // Home Morning: Moka espresso cup + bursting golden pixel stars + guardian spirit
+              this.pxBox(oA, px + 3.2, charY + 5, 2.2, 2.5, '#cbd5e1');
+              this.pxBox(iA, px + 3.2, charY + 5, 2.2, 2.5, '#ffffff');
+              const starPhase = (timeSec * 3) % 1;
+              this.px(iA, px + 4, charY + 2 - starPhase * 4.5, 1.3, 1.3, '#fde047');
+              this.px(iA, px + 6, charY + 3 - starPhase * 3.5, 1.1, 1.1, '#34d399');
+              this.px(iE, px + 4, charY + 2 - starPhase * 4.5, 1.3, 1.3, '#fde047');
+
+              if (px < 26 && Math.sin(timeSec * 8) > 0) {
+                // Red blinking low-battery on wake up
+                this.pxBox(iA, px - 2.5, charY - 8.2, 5, 2.4, '#450a0a');
+                this.px(iA, px - 1.8, charY - 7.5, 1.5, 1.1, '#ef4444');
+                this.px(iE, px - 1.8, charY - 7.5, 1.5, 1.1, '#ef4444');
+              } else {
+                this.drawChristmasSpirit(iA, iE, px + 7.5, charY - 3 + Math.sin(timeSec * 4) * 1.5, timeSec, 0.95);
+              }
+            } else if (act === 1) {
+              // UniBo Classroom: Cyan Headphones + Music Notes + "30L" Exam Luck Stars
+              this.px(iA, px - 3.5, charY - 0.5, 1.5, 2.8, '#06b6d4');
+              this.px(iA, px + 2.0, charY - 0.5, 1.5, 2.8, '#06b6d4');
+              this.px(iE, px - 3.5, charY - 0.5, 1.5, 2.8, '#22d3ee');
+
+              const noteY = (timeSec * 4) % 6;
+              this.px(iA, px - 6, charY - 3 - noteY, 1.2, 1.2, '#fde047');
+              this.px(iA, px - 5, charY - 5 - noteY, 0.8, 2.5, '#38bdf8');
+              this.px(iE, px - 6, charY - 3 - noteY, 1.2, 1.2, '#fde047');
+              this.drawChristmasSpirit(iA, iE, px - 7.5, charY - 6 + Math.cos(timeSec * 3.5) * 1.5, timeSec, 0.95);
+            } else if (act === 2) {
+              // ER.GO University Canteen: Tortellini in Brodo & Panettone bursting with hearts/stars!
+              const trayX = px + 3.5;
+              const trayY = charY + 5.5;
+              this.pxBox(oA, trayX, trayY, 6, 1.5, '#cbd5e1');
+              this.pxBox(iA, trayX, trayY, 6, 1.5, '#f8fafc');
+              // Golden Bowl of Tortellini in Brodo
+              this.px(iA, trayX + 0.5, trayY - 1.8, 2.8, 1.8, '#fbbf24');
+              // Slice of Christmas Panettone cake
+              this.px(iA, trayX + 3.8, trayY - 2.2, 1.8, 2.2, '#d97706');
+              this.px(iA, trayX + 3.8, trayY - 2.6, 1.8, 0.6, '#ffffff'); // Sugar icing
+
+              // Bursting festive hearts & stars above meal!
+              const burst = (timeSec * 2.8) % 1;
+              this.px(iA, trayX + 1.5, trayY - 4 - burst * 5, 1.3, 1.3, '#f43f5e');
+              this.px(iA, trayX + 4.2, trayY - 5 - burst * 4, 1.3, 1.3, '#fde047');
+              this.px(iE, trayX + 1.5, trayY - 4 - burst * 5, 1.3, 1.3, '#f43f5e');
+              this.px(iE, trayX + 4.2, trayY - 5 - burst * 4, 1.3, 1.3, '#fde047');
+
+              // Full green energy battery above head
+              this.pxBox(iA, px - 2.5, charY - 8.2, 5, 2.4, '#064e3b');
+              this.px(iA, px - 1.8, charY - 7.5, 3.6, 1.1, '#34d399');
+              this.px(iE, px - 1.8, charY - 7.5, 3.6, 1.1, '#34d399');
+            } else if (act === 3) {
+              // Salaborsa Library: Typing + Christmas Stardust Spirit dropping focus sparkles
+              const jitter = Math.sin(timeSec * 16) * 0.35;
+              this.pxBox(oA, px + 2.5, charY + 5 + jitter, 2.4, 1.2, '#fed7aa');
+              this.pxBox(iA, px + 2.5, charY + 5 + jitter, 2.4, 1.2, '#ffedd5');
+
+              const sx = px + 6.5 + Math.sin(timeSec * 2.4) * 1.5;
+              const sy = charY - 6.5 + Math.cos(timeSec * 3.1) * 1.5;
+              this.drawChristmasSpirit(iA, iE, sx, sy, timeSec, 1.0);
+              // Golden focus aura sparkles
+              const sp = (timeSec * 3.5) % 4;
+              this.px(iA, sx, sy + 2 + sp, 0.9, 0.9, '#fde047');
+              this.px(iE, sx, sy + 2 + sp, 0.9, 0.9, '#fde047');
+            } else if (act === 4) {
+              // Home Night (19:30 - 22:44): Relaxing before Christmas tree & guardian spirit
+              this.pxBox(oA, px + 3, charY + 4.5, 1.2, 2.2, '#334155');
+              this.pxBox(iA, px + 3, charY + 4.5, 1.2, 2.2, '#38bdf8');
+              this.px(iE, px + 3.2, charY + 4.7, 0.8, 1.8, '#7dd3fc');
+              this.drawChristmasSpirit(iA, iE, px - 6.5, charY - 4 + Math.sin(timeSec * 2.2) * 1.2, timeSec, 0.98);
+            }
+          }
+
+          oA.restore();
+          iA.restore();
+        }
+
+        renderTimeCapsule(orbX, orbY, orbTilt, timeStr) {
+          const ctx = this.pCtx;
+          ctx.clearRect(0, 0, PW, PH);
+
+          const capX = wrapX(orbX);
+          const capY = orbY + 16.2;
+
+          ctx.save();
+          ctx.translate(capX * SCALE, capY * SCALE);
+          ctx.rotate(orbTilt * 0.35);
+
+          const w = 21 * SCALE;
+          const h = 6.2 * SCALE;
+          const r = h / 2;
+
+          ctx.beginPath();
+          ctx.roundRect(-w / 2, -h / 2, w, h, r);
+          ctx.fillStyle = 'rgba(18, 20, 27, 0.88)';
+          ctx.fill();
+          ctx.lineWidth = Math.max(1, 0.45 * SCALE);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `600 ${Math.round(4.1 * SCALE)}px "JetBrains Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(timeStr, 0, 0.3 * SCALE);
+
+          ctx.restore();
+        }
+      }
+
+      // =========================================================================
+      // 4. WEBGL2 DUAL-FBO COMPOSITOR (4x4 BAYER DITHERING + JELLY GLASS LENS)
+      // =========================================================================
+      const VS_SOURCE = `#version 300 es
+        in vec2 a_pos;
+        out vec2 v_uv;
+        void main() {
+          v_uv = a_pos * 0.5 + 0.5;
+          v_uv.y = 1.0 - v_uv.y;
+          gl_Position = vec4(a_pos, 0.0, 1.0);
+        }
+      `;
+
+      const FS_SOURCE = `#version 300 es
+        precision highp float;
+
+        in vec2 v_uv;
+        out vec4 fragColor;
+
+        uniform sampler2D u_outerAlbedo;
+        uniform sampler2D u_outerEmission;
+        uniform sampler2D u_innerAlbedo;
+        uniform sampler2D u_innerEmission;
+        uniform sampler2D u_pillOverlay;
+
+        uniform vec2 u_resolution;
+        uniform vec2 u_orbCenter;
+        uniform float u_orbRadius;
+        uniform vec2 u_orbStretch;
+        uniform float u_stretchAngle;
+        uniform float u_time;
+
+        // 4x4 Bayer Ordered Dithering Matrix
+        float bayer4x4(vec2 pixelPos) {
+          int x = int(mod(pixelPos.x, 4.0));
+          int y = int(mod(pixelPos.y, 4.0));
+          int idx = y * 4 + x;
+          const float m[16] = float[16](
+             0.0/16.0,  8.0/16.0,  2.0/16.0, 10.0/16.0,
+            12.0/16.0,  4.0/16.0, 14.0/16.0,  6.0/16.0,
+             3.0/16.0, 11.0/16.0,  1.0/16.0,  9.0/16.0,
+            15.0/16.0,  7.0/16.0, 13.0/16.0,  5.0/16.0
+          );
+          return m[idx] - 0.5;
+        }
+
+        // Seamless X-axis periodic wrapping (fract(uv.x))
+        vec2 wrapUV(vec2 uv) {
+          return vec2(fract(uv.x), clamp(uv.y, 0.001, 0.999));
+        }
+
+        // Multi-tap Bloom glow from Emission FBO
+        vec3 sampleBloom(sampler2D emTex, vec2 uv) {
+          vec2 texel = 1.0 / vec2(528.0, 150.0);
+          vec3 sum = vec3(0.0);
+          for (int i = -2; i <= 2; i++) {
+            for (int j = -2; j <= 2; j++) {
+              vec2 off = vec2(float(i), float(j)) * texel * 1.65;
+              float w = exp(-float(i*i + j*j) * 0.28);
+              sum += texture(emTex, wrapUV(uv + off)).rgb * w;
+            }
+          }
+          return sum * 0.25;
+        }
+
+        void main() {
+          float aspect = u_resolution.x / u_resolution.y; // 176 / 50 = 3.52
+
+          // Shortest periodic X delta across the 176-unit loop
+          float dx = v_uv.x - u_orbCenter.x;
+          if (dx > 0.5) dx -= 1.0;
+          if (dx < -0.5) dx += 1.0;
+          float dy = v_uv.y - u_orbCenter.y;
+
+          vec2 p = vec2(dx * aspect, dy);
+
+          // Apply spring-damper jelly stretch/squash rotation
+          float ca = cos(u_stretchAngle);
+          float sa = sin(u_stretchAngle);
+          mat2 rot = mat2(ca, -sa, sa, ca);
+          mat2 invRot = mat2(ca, sa, -sa, ca);
+          vec2 pJelly = invRot * ((rot * p) / u_orbStretch);
+
+          float dist = length(pJelly);
+          float rNorm = dist / u_orbRadius;
+
+          // -----------------------------------------------------------------
+          // 1. OUTER WORLD: Sketch Gray + Warm Top / Cool Bottom + 4x4 Bayer Dither
+          // -----------------------------------------------------------------
+          vec2 outerUV = wrapUV(v_uv);
+          vec3 outerCol = texture(u_outerAlbedo, outerUV).rgb + texture(u_outerEmission, outerUV).rgb * 0.35;
+
+          // Warm top / cool bottom ambient studio lighting
+          vec3 warmTop = vec3(1.03, 1.01, 0.97);
+          vec3 coolBottom = vec3(0.92, 0.95, 1.02);
+          outerCol *= mix(warmTop, coolBottom, v_uv.y);
+
+          // 4x4 Bayer ordered pixel dithering
+          vec2 virtualPixel = v_uv * vec2(176.0, 50.0);
+          outerCol = clamp(outerCol + bayer4x4(virtualPixel) * 0.045, 0.0, 1.0);
+
+          // Soft ambient drop shadow cast by the glass sphere
+          float shadowDist = length(pJelly - vec2(0.015, 0.035)) / u_orbRadius;
+          float dropShadow = smoothstep(1.18, 0.85, shadowDist) * 0.34;
+          outerCol *= (1.0 - dropShadow);
+
+          // -----------------------------------------------------------------
+          // 2. INNER WORLD JELLY PORTAL (rNorm <= 1.0)
+          // -----------------------------------------------------------------
+          vec3 finalColor = outerCol;
+
+          if (rNorm <= 1.0) {
+            // Central 68%: Zero-distortion 1.16x flat-field magnification
+            // Outer 32%: Thick glass barrel refraction & RGB chromatic dispersion
+            float rimT = clamp((rNorm - 0.68) / 0.32, 0.0, 1.0);
+            float barrelCurve = rimT * rimT * (3.0 - 2.0 * rimT);
+
+            float mag = mix(1.16, 0.72, barrelCurve * 0.85);
+            vec2 refractedOffset = p / mag;
+            vec2 baseSampleUV = vec2(u_orbCenter.x + refractedOffset.x / aspect, u_orbCenter.y + refractedOffset.y);
+
+            // Radial RGB chromatic aberration in outer 32% thick glass rim
+            float caStrength = barrelCurve * 0.0085;
+            vec2 radialDir = (dist > 0.0001) ? normalize(p) : vec2(0.0);
+            vec2 caShift = vec2(radialDir.x / aspect, radialDir.y) * caStrength;
+
+            float rCol = texture(u_innerAlbedo, wrapUV(baseSampleUV + caShift)).r;
+            float gCol = texture(u_innerAlbedo, wrapUV(baseSampleUV)).g;
+            float bCol = texture(u_innerAlbedo, wrapUV(baseSampleUV - caShift)).b;
+            vec3 innerCol = vec3(rCol, gCol, bCol);
+
+            // Add Multi-tap Bloom glow from innerEmission FBO
+            innerCol += sampleBloom(u_innerEmission, baseSampleUV) * 1.18;
+
+            // Boost color vibrancy inside Christmas portal
+            float luma = dot(innerCol, vec3(0.299, 0.587, 0.114));
+            innerCol = mix(vec3(luma), innerCol, 1.2);
+
+            // Thick glass inner rim shading & Fresnel specular highlight
+            float innerMeniscus = smoothstep(0.72, 1.0, rNorm) * 0.22;
+            innerCol *= (1.0 - innerMeniscus);
+
+            float fresnel = pow(clamp(rNorm, 0.0, 1.0), 5.0) * 0.6;
+            vec2 nrm = (dist > 0.0001) ? (pJelly / u_orbRadius) : vec2(0.0);
+            float topHighlight = smoothstep(0.55, 0.96, -nrm.y * 0.85 - nrm.x * 0.45) * smoothstep(0.78, 0.97, rNorm) * 0.68;
+            float bottomBounce = smoothstep(0.65, 0.98, nrm.y) * smoothstep(0.82, 0.98, rNorm) * 0.25;
+
+            innerCol += vec3(0.85, 0.95, 1.0) * (fresnel + topHighlight);
+            innerCol += vec3(0.98, 0.82, 0.45) * bottomBounce;
+
+            float edgeAA = 1.0 - smoothstep(0.982, 1.0, rNorm);
+            finalColor = mix(outerCol, innerCol, edgeAA);
+          }
+
+          // -----------------------------------------------------------------
+          // 3. COMPOSITE BOTTOM HH:MM CAPSULE OVERLAY
+          // -----------------------------------------------------------------
+          vec4 pillSample = texture(u_pillOverlay, wrapUV(v_uv));
+          finalColor = mix(finalColor, pillSample.rgb, pillSample.a);
+
+          fragColor = vec4(finalColor, 1.0);
+        }
+      `;
+
+      class DualWorldCompositor {
+        constructor(canvas) {
+          this.canvas = canvas;
+          this.gl = canvas.getContext('webgl2', { alpha: false, antialias: true });
+          if (!this.gl) throw new Error('WebGL2 unavailable');
+          this.initShaders();
+          this.initQuad();
+          this.textures = {
+            outerAlbedo: this.createTex(this.gl.NEAREST),
+            outerEmission: this.createTex(this.gl.NEAREST),
+            innerAlbedo: this.createTex(this.gl.NEAREST),
+            innerEmission: this.createTex(this.gl.NEAREST),
+            pillOverlay: this.createTex(this.gl.LINEAR)
+          };
+        }
+
+        compile(type, src) {
+          const gl = this.gl;
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+            console.error(gl.getShaderInfoLog(s));
+            return null;
+          }
+          return s;
+        }
+
+        initShaders() {
+          const gl = this.gl;
+          const vs = this.compile(gl.VERTEX_SHADER, VS_SOURCE);
+          const fs = this.compile(gl.FRAGMENT_SHADER, FS_SOURCE);
+          this.program = gl.createProgram();
+          if (!vs || !fs) throw new Error("WebGL shader unavailable");
+          gl.attachShader(this.program, vs);
+          gl.attachShader(this.program, fs);
+          gl.linkProgram(this.program);
+          if (!gl.getProgramParameter(this.program, gl.LINK_STATUS)) throw new Error("WebGL program unavailable");
+          gl.useProgram(this.program);
+
+          this.u = {
+            outerAlbedo: gl.getUniformLocation(this.program, 'u_outerAlbedo'),
+            outerEmission: gl.getUniformLocation(this.program, 'u_outerEmission'),
+            innerAlbedo: gl.getUniformLocation(this.program, 'u_innerAlbedo'),
+            innerEmission: gl.getUniformLocation(this.program, 'u_innerEmission'),
+            pillOverlay: gl.getUniformLocation(this.program, 'u_pillOverlay'),
+            resolution: gl.getUniformLocation(this.program, 'u_resolution'),
+            orbCenter: gl.getUniformLocation(this.program, 'u_orbCenter'),
+            orbRadius: gl.getUniformLocation(this.program, 'u_orbRadius'),
+            orbStretch: gl.getUniformLocation(this.program, 'u_orbStretch'),
+            stretchAngle: gl.getUniformLocation(this.program, 'u_stretchAngle'),
+            time: gl.getUniformLocation(this.program, 'u_time')
+          };
+        }
+
+        initQuad() {
+          const gl = this.gl;
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+          const loc = gl.getAttribLocation(this.program, 'a_pos');
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        }
+
+        createTex(filter) {
+          const gl = this.gl;
+          const t = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          return t;
+        }
+
+        upload(unit, tex, canvas) {
+          const gl = this.gl;
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+        }
+
+        draw(renderer, orb, timeSec) {
+          const gl = this.gl;
+          gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+          gl.useProgram(this.program);
+
+          this.upload(0, this.textures.outerAlbedo, renderer.outerAlbedo);
+          this.upload(1, this.textures.outerEmission, renderer.outerEmission);
+          this.upload(2, this.textures.innerAlbedo, renderer.innerAlbedo);
+          this.upload(3, this.textures.innerEmission, renderer.innerEmission);
+          this.upload(4, this.textures.pillOverlay, renderer.pillOverlay);
+
+          gl.uniform1i(this.u.outerAlbedo, 0);
+          gl.uniform1i(this.u.outerEmission, 1);
+          gl.uniform1i(this.u.innerAlbedo, 2);
+          gl.uniform1i(this.u.innerEmission, 3);
+          gl.uniform1i(this.u.pillOverlay, 4);
+
+          gl.uniform2f(this.u.resolution, this.canvas.width, this.canvas.height);
+          gl.uniform2f(this.u.orbCenter, wrapX(orb.x) / VW, orb.y / VH);
+          gl.uniform1f(this.u.orbRadius, 21.5 / VH);
+          gl.uniform2f(this.u.orbStretch, orb.stretchX, orb.stretchY);
+          gl.uniform1f(this.u.stretchAngle, orb.stretchAngle);
+          gl.uniform1f(this.u.time, timeSec);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
+      }
+
+      // =========================================================================
+      // 5. MAIN INTERACTION CONTROLLER & JELLY SPRING PHYSICS LOOP
+      // =========================================================================
+      const viewportShell = document.getElementById('viewportShell');
+      let glCanvas = document.getElementById('glCanvas');
+      const sceneButtons = Array.from(document.querySelectorAll('.scene-pill'));
+
+      const teleTime = document.getElementById('teleTime');
+      const teleScene = document.getElementById('teleScene');
+      const teleLens = document.getElementById('teleLens');
+      const teleAudio = document.getElementById('teleAudio');
+
+      const btnAudio = document.getElementById('btnAudio');
+      const btnAudioLabel = document.getElementById('btnAudioLabel');
+      const btnAuto = document.getElementById('btnAuto');
+      const btnAutoLabel = document.getElementById('btnAutoLabel');
+
+      const renderer = new BolognaXmasRenderer();
+      // Preserve the original shader on supported devices; keep a working 2D lens otherwise.
+      let compositor;
+      function makeFallback() {
+        const replacement = glCanvas.cloneNode(false);
+        glCanvas.replaceWith(replacement);
+        glCanvas = replacement;
+        const ctx = glCanvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas unavailable');
+        const notice = document.getElementById('renderNotice');
+        notice.textContent = '当前设备使用轻量玻璃透镜模式。'; notice.hidden = false;
+        return { draw(r, orb) {
+          const w=glCanvas.width, h=glCanvas.height, cx=wrapX(orb.x)/VW*w, cy=orb.y/VH*h, radius=21.5/VH*h;
+          ctx.imageSmoothingEnabled=false;
+          ctx.drawImage(r.outerAlbedo,0,0,w,h);
+          for (const x of [cx-w,cx,cx+w]) {
+            ctx.save(); ctx.beginPath(); ctx.arc(x,cy,radius,0,Math.PI*2); ctx.clip();
+            ctx.drawImage(r.innerAlbedo,0,0,w,h);
+            ctx.restore(); ctx.beginPath(); ctx.arc(x,cy,radius-1,0,Math.PI*2); ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=Math.max(2,h*.015); ctx.stroke();
+          }
+          ctx.drawImage(r.pillOverlay,0,0,w,h);
+        }};
+      }
+      try { compositor = new DualWorldCompositor(glCanvas); }
+      catch (_) { compositor = makeFallback(); }
+      const audio = new XmasAudioEngine();
+
+      const orb = {
+        x: 18.0, // Starts at 07:30 家里起床
+        y: 25.0,
+        targetX: 18.0,
+        vx: 0.0,
+        deform: 0.0,
+        deformVel: 0.0,
+        stretchX: 1.0,
+        stretchY: 1.0,
+        stretchAngle: 0.0
+      };
+
+      let isDragging = false;
+      let dragStartClientX = 0;
+      let dragStartOrbX = 18.0;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let autoPlay = !reducedMotion;
+      let frameId=0;
+      let inView=true;
+      let lastPaint=0;
+      let lastTime = performance.now();
+      let lastUITime = 0;
+      let activeNav = -1;
+
+      function resizeCanvas() {
+        const rect = viewportShell.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, document.documentElement.classList.contains("embedded") ? 1.5 : 2);
+        glCanvas.width = Math.max(352, Math.round(rect.width * dpr));
+        glCanvas.height = Math.max(100, Math.round(rect.height * dpr));
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      glCanvas.addEventListener("webglcontextlost", event => { event.preventDefault(); compositor=makeFallback(); resizeCanvas(); startLoop(); }, {once:true});
+
+      function shortestDeltaX(fromX, toX) {
+        let d = wrapX(toX) - wrapX(fromX);
+        if (d > VW * 0.5) d -= VW;
+        if (d < -VW * 0.5) d += VW;
+        return d;
+      }
+
+      // Pointer Drag
+      viewportShell.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        viewportShell.classList.add('dragging');
+        viewportShell.setPointerCapture(e.pointerId);
+        dragStartClientX = e.clientX;
+        dragStartOrbX = orb.x;
+      });
+
+      viewportShell.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const rect = viewportShell.getBoundingClientRect();
+        const deltaVirtual = ((e.clientX - dragStartClientX) / rect.width) * VW;
+        orb.targetX = wrapX(dragStartOrbX + deltaVirtual);
+      });
+
+      function stopDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        viewportShell.classList.remove('dragging');
+        if (e && e.pointerId !== undefined) {
+          try { viewportShell.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      }
+      viewportShell.addEventListener('pointerup', stopDrag);
+      viewportShell.addEventListener('pointercancel', stopDrag);
+
+      // Wheel Scrub
+      viewportShell.addEventListener('wheel', (e) => {
+        if (!e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        orb.targetX = wrapX(orb.targetX + delta * 0.045);
+      }, { passive: false });
+
+      // Arrow Keys
+      viewportShell.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); orb.targetX = wrapX(orb.targetX + (e.key === 'ArrowRight' ? 3.2 : -3.2)); startLoop(); }
+      });
+
+      // Quick-Jump Pill Buttons
+      sceneButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          orb.targetX = parseFloat(btn.dataset.x);
+          autoPlay=false; syncAuto(); startLoop();
+        });
+      });
+
+      // Audio Button
+      btnAudio.addEventListener('click', () => {
+        let on; try { on = audio.toggle(); } catch (_) { btnAudio.disabled=true; btnAudioLabel.textContent="设备不支持声音"; return; }
+        btnAudio.setAttribute("aria-pressed", String(on));
+        btnAudio.classList.toggle('is-on', on);
+        btnAudioLabel.textContent = on ? '声音开' : '声音关';
+      });
+
+      // Auto-Cycle Loop Button
+      function syncAuto() {
+        btnAuto.classList.toggle('is-on', autoPlay);
+        btnAuto.setAttribute('aria-pressed',String(autoPlay));
+        btnAutoLabel.textContent = autoPlay ? '暂停循环' : '循环播放一天';
+      }
+      syncAuto();
+      btnAuto.addEventListener('click', () => { autoPlay = !autoPlay; syncAuto(); startLoop(); });
+
+      function animate(now) {
+        frameId=0;
+        if (!inView || document.hidden) return;
+        if (now-lastPaint < 1000/30-1) { frameId=requestAnimationFrame(animate); return; }
+        lastPaint=now;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const timeSec = now / 1000;
+
+        if (autoPlay && !isDragging) {
+          orb.targetX = wrapX(orb.targetX + dt * 4.0);
+        }
+
+        // Jelly Spring-Damper Physics
+        const stiffness = isDragging ? 260.0 : 140.0;
+        const damping = isDragging ? 22.0 : 14.5;
+        const diffX = shortestDeltaX(orb.x, orb.targetX);
+        const accelX = diffX * stiffness - orb.vx * damping;
+        orb.vx += accelX * dt;
+        orb.x = wrapX(orb.x + orb.vx * dt);
+
+        const speedNorm = Math.min(1.0, Math.abs(orb.vx) / 65.0);
+        const targetDeform = speedNorm * 0.22;
+        const deformForce = (targetDeform - orb.deform) * 180.0 - orb.deformVel * 11.0;
+        orb.deformVel += deformForce * dt;
+        orb.deform += orb.deformVel * dt;
+
+        const s = Math.max(-0.14, Math.min(0.24, orb.deform));
+        orb.stretchX = 1.0 + s;
+        orb.stretchY = 1.0 / (1.0 + s * 0.85);
+        orb.stretchAngle = Math.max(-0.22, Math.min(0.22, orb.vx * 0.0025));
+
+        const minutes = xToMinutes(orb.x);
+        const timeStr = formatTime(minutes);
+        const tele = getTelemetryState(orb.x);
+
+        audio.setMode(tele.audioMode);
+        audio.playSleighChime(tele.navIndex);
+
+        if (now - lastUITime > 50) {
+          lastUITime = now;
+          teleTime.textContent = timeStr;
+          viewportShell.setAttribute("aria-valuenow",String(Math.floor(minutes)));
+          viewportShell.setAttribute("aria-valuetext",timeStr+" "+tele.scene);
+          if (teleScene.textContent !== tele.scene) teleScene.textContent = tele.scene;
+          if (teleLens.textContent !== tele.lens) teleLens.textContent = tele.lens;
+          if (teleAudio.textContent !== tele.audio) teleAudio.textContent = tele.audio;
+
+          if (activeNav !== tele.navIndex) {
+            activeNav = tele.navIndex;
+            sceneButtons.forEach((b, idx) => { b.classList.toggle('active', idx === activeNav); b.setAttribute('aria-pressed',String(idx === activeNav)); });
+          }
+        }
+
+        renderer.render(orb.x, timeSec, minutes);
+        renderer.renderTimeCapsule(orb.x, orb.y, orb.stretchAngle, timeStr);
+        compositor.draw(renderer, orb, timeSec);
+
+        frameId=requestAnimationFrame(animate);
+      }
+      function startLoop() {
+        if (!frameId && inView && !document.hidden) { lastTime=performance.now(); frameId=requestAnimationFrame(animate); }
+      }
+      function syncVisibility() {
+        const active=inView && !document.hidden;
+        if (!active && frameId) { cancelAnimationFrame(frameId); frameId=0; }
+        if (audio.ctx) { if (!active) audio.ctx.suspend().catch(()=>{}); else if(audio.enabled) audio.ctx.resume().catch(()=>{}); }
+        if(active) startLoop();
+      }
+      if ('IntersectionObserver' in window) new IntersectionObserver(entries=>{ inView=entries[0].isIntersecting; syncVisibility(); }, {threshold:0}).observe(viewportShell);
+      document.addEventListener('visibilitychange',syncVisibility);
+      startLoop();
+    })();
+  </script>
+</body>
+</html>
