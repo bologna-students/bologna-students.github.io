@@ -14,94 +14,360 @@
       --gold: #e0bd76;
       --gold-soft: #f2ddb0;
       --muted: #bdc7b7;
-      font-family: "Segoe UI", "Noto Sans SC", sans-serif;
+      font-family: "Inter", "Segoe UI", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
       color: #f4efe2;
       background: var(--night);
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(ellipse at 49% 28%, color-mix(in srgb, var(--gold) 13%, transparent), transparent 44%),
-        radial-gradient(ellipse at 14% 90%, #496a5744, transparent 36%),
-        linear-gradient(160deg, var(--night-soft), var(--night) 64%);
+        radial-gradient(ellipse at 34% 32%, color-mix(in srgb, var(--gold) 15%, transparent), transparent 48%),
+        radial-gradient(ellipse at 82% 18%, color-mix(in srgb, var(--night-soft) 55%, transparent), transparent 45%),
+        radial-gradient(ellipse at 14% 90%, color-mix(in srgb, var(--night-soft) 45%, transparent), transparent 42%),
+        linear-gradient(160deg, color-mix(in srgb, var(--night-soft) 85%, #06090c), var(--night) 64%);
+      transition: background 0.6s ease;
     }
     a { color: var(--gold-soft); text-decoration: none; }
     button, input { font: inherit; }
-    main { width: min(1180px, 100%); margin: auto; padding: max(20px, env(safe-area-inset-top)) 20px 38px; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 26px; }
-    .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold-soft); }
-    .brand { color: #d3bd87; font: 500 .78rem/1.2 Georgia, serif; letter-spacing: .16em; text-align: right; }
-    .eyebrow { color: var(--gold); font-size: .74rem; letter-spacing: .18em; text-transform: uppercase; }
-    h1 { margin: 8px 0 10px; font: 500 clamp(2.45rem, 6vw, 4.3rem)/1 Georgia, serif; letter-spacing: -.035em; }
-    .intro { max-width: 720px; margin: 0; color: var(--muted); line-height: 1.65; }
-    .layout { display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(310px, .82fr); gap: 22px; align-items: start; margin-top: 24px; }
-    .tree-stage { position: relative; overflow: hidden; min-width: 0; border: 1px solid #e4c98148; border-radius: 24px; background: #0d1715; box-shadow: 0 22px 70px #0006, inset 0 0 80px #d6b8660b; }
-    #treeCanvas { display: block; width: 100%; height: auto; aspect-ratio: 1.12 / 1; touch-action: none; }
-    .stage-top, .stage-bottom { position: absolute; left: 16px; right: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
-    .stage-top { top: 14px; }
-    .stage-bottom { bottom: 14px; }
-    .stage-label { color: #e5d8b4b8; font-size: .73rem; letter-spacing: .12em; text-shadow: 0 2px 10px #000; }
-    .gesture-tip { color: #e6ddc9; font-size: .8rem; text-align: right; text-shadow: 0 2px 10px #000; }
-    .side { display: grid; gap: 13px; }
-    .glass-card { padding: 18px; border: 1px solid #ffffff22; border-radius: 18px; background: linear-gradient(145deg, #ffffff0d, #ffffff05); box-shadow: 0 12px 32px #0002; }
-    .tree-name { margin: 6px 0 8px; color: var(--gold-soft); font: 500 clamp(1.55rem, 3vw, 2.1rem)/1.12 Georgia, serif; }
-    .serial { color: #d5c8a8; font: 500 .76rem/1.5 "Courier New", monospace; letter-spacing: .1em; }
-    .blessing { margin: 13px 0 0; color: #e1dccd; font: italic 1.08rem/1.55 Georgia, "Noto Serif SC", serif; }
-    .palette-line { display: flex; align-items: center; gap: 9px; margin-top: 14px; color: #bec8b7; font-size: .82rem; }
-    .swatches { display: flex; gap: 5px; }
-    .swatches i { display: block; width: 14px; height: 14px; border: 1px solid #ffffff55; border-radius: 50%; }
-    .qr-row { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; }
+    main {
+      width: min(1180px, 100%);
+      margin: auto;
+      padding: max(20px, env(safe-area-inset-top)) 20px 44px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--gold-soft);
+      font-size: 0.92rem;
+      opacity: 0.9;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .back:hover { opacity: 1; transform: translateX(-2px); }
+    .brand {
+      color: #d3bd87;
+      font: 500 0.78rem/1.3 Georgia, serif;
+      letter-spacing: 0.16em;
+      text-align: right;
+    }
+    .eyebrow {
+      margin: 0;
+      color: var(--gold);
+      font-size: 0.73rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 8px 0 12px;
+      font: 500 clamp(2.35rem, 5.6vw, 4.1rem)/1.02 Georgia, "Times New Roman", serif;
+      letter-spacing: -0.03em;
+      color: #f8f3e6;
+    }
+    .intro {
+      max-width: 720px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.68;
+    }
+    details.easter-egg {
+      margin-top: 12px;
+      display: inline-block;
+      color: #d5ccb8;
+      font-size: 0.88rem;
+    }
+    details.easter-egg summary {
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 0;
+      color: var(--gold-soft);
+      opacity: 0.88;
+      transition: opacity 0.2s ease;
+    }
+    details.easter-egg summary:hover { opacity: 1; }
+    .egg-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .egg-actions button {
+      min-height: 36px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(320px, 0.84fr);
+      gap: 22px;
+      align-items: start;
+      margin-top: 22px;
+    }
+    .tree-stage {
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+      border: 1px solid color-mix(in srgb, var(--gold) 32%, #ffffff18);
+      border-radius: 24px;
+      background: #0a1012;
+      box-shadow:
+        0 26px 76px rgba(0, 0, 0, 0.52),
+        inset 0 0 90px color-mix(in srgb, var(--gold) 8%, transparent);
+    }
+    #treeCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1.12 / 1;
+      touch-action: none;
+      cursor: grab;
+    }
+    #treeCanvas:active { cursor: grabbing; }
+    .stage-top, .stage-bottom {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .stage-top { top: 15px; }
+    .stage-bottom { bottom: 15px; }
+    .stage-label {
+      color: #e8dcc0b8;
+      font-size: 0.71rem;
+      letter-spacing: 0.14em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
+    .gesture-tip {
+      color: #ece4d2cc;
+      font-size: 0.78rem;
+      text-align: right;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
+    .side {
+      display: grid;
+      gap: 13px;
+    }
+    .glass-card {
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.02));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+    }
+    .tree-name {
+      margin: 8px 0 8px;
+      color: var(--gold-soft);
+      font: 500 clamp(1.55rem, 2.9vw, 2.05rem)/1.14 Georgia, serif;
+      letter-spacing: -0.01em;
+    }
+    .serial {
+      color: #d6cab0b8;
+      font: 500 0.74rem/1.5 "Courier New", monospace;
+      letter-spacing: 0.11em;
+      word-break: break-all;
+    }
+    .blessing {
+      margin: 14px 0 0;
+      color: #eae4d5;
+      font: italic 1.05rem/1.58 Georgia, "Noto Serif SC", serif;
+    }
+    .palette-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      margin-top: 15px;
+      padding-top: 13px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      color: #c5cebe;
+      font-size: 0.81rem;
+    }
+    .swatches {
+      display: inline-flex;
+      gap: 5px;
+    }
+    .swatches i {
+      display: block;
+      width: 14px;
+      height: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .qr-row {
+      display: grid;
+      grid-template-columns: 104px 1fr;
+      gap: 15px;
+      align-items: center;
+      padding: 16px 18px;
+    }
     .qr-row[hidden] { display: none; }
-    #qrZoom { padding: 0; max-width: 100%; }
-    #qrZoom[aria-expanded="true"] #qrCanvas { width: min(224px, 55vw); height: min(224px, 55vw); }
-    #qrCanvas { display: block; width: 112px; height: 112px; padding: 7px; border-radius: 10px; background: #f8f2e4; image-rendering: pixelated; }
-    .qr-title { margin: 0 0 6px; color: var(--gold-soft); font: 500 1rem Georgia, serif; }
-    .qr-help { margin: 0; color: #bdc7b7; font-size: .81rem; line-height: 1.45; overflow-wrap: anywhere; }
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    #qrZoom {
+      padding: 0;
+      min-height: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      overflow: hidden;
+    }
+    #qrZoom[aria-expanded="true"] #qrCanvas {
+      width: min(216px, 55vw);
+      height: min(216px, 55vw);
+    }
+    #qrCanvas {
+      display: block;
+      width: 104px;
+      height: 104px;
+      padding: 6px;
+      border-radius: 10px;
+      background: #f8f2e4;
+      image-rendering: pixelated;
+      transition: width 0.22s ease, height 0.22s ease;
+    }
+    .qr-title {
+      margin: 0 0 5px;
+      color: var(--gold-soft);
+      font: 500 0.98rem Georgia, "Noto Serif SC", serif;
+    }
+    .qr-help {
+      margin: 0;
+      color: #bdc7b7;
+      font-size: 0.8rem;
+      line-height: 1.48;
+      overflow-wrap: anywhere;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
     button {
-      min-height: 46px;
-      padding: 10px 12px;
+      min-height: 45px;
+      padding: 10px 14px;
       color: #f5eddc;
-      border: 1px solid #ffffff3b;
+      font-size: 0.88rem;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 999px;
-      background: #ffffff0a;
+      background: rgba(255, 255, 255, 0.045);
       cursor: pointer;
       touch-action: manipulation;
-      transition: background .18s ease, border-color .18s ease, transform .18s ease;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
     }
-    button:hover { border-color: var(--gold); background: #ffffff14; }
-    button:active { transform: scale(.985); }
-    button.primary { color: #1a211a; border-color: var(--gold); background: var(--gold); font-weight: 600; }
+    button:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: rgba(255, 255, 255, 0.1);
+    }
+    button:active:not(:disabled) { transform: scale(0.982); }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+    button.primary {
+      color: #181e18;
+      border-color: var(--gold);
+      background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+      font-weight: 600;
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--gold) 28%, transparent);
+    }
+    button.primary:hover:not(:disabled) {
+      filter: brightness(1.05);
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--gold) 38%, transparent);
+    }
     button.wide { grid-column: 1 / -1; }
-    button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #f5dc9c; outline-offset: 3px; }
-    .share-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 12px; }
-    .share-field input { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; color: #e9dec7; border: 1px solid #ffffff2b; border-radius: 9px; background: #07100f; font-size: .75rem; }
-    .share-field button { min-height: 42px; padding-inline: 12px; }
-    .status { min-height: 1.4em; margin: 0; color: var(--gold-soft); font-size: .84rem; }
-    .small-print { margin: 0; color: #aab5a7; font-size: .75rem; line-height: 1.5; }
-    .print-stage { position: fixed; left: -10000px; top: 0; width: 1080px; height: 1920px; pointer-events: none; }
-    #card-preview img { display: block; width: min(100%, 260px); height: auto; margin-block: 12px; }
-    @media (max-width: 820px) {
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 2px solid #f5dc9c;
+      outline-offset: 2px;
+    }
+    #shareUrl {
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      padding: 8px 14px;
+      color: #e9dec7;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      background: rgba(7, 16, 15, 0.7);
+      font-size: 0.78rem;
+    }
+    .status {
+      min-height: 1.4em;
+      margin: 2px 0 0;
+      color: var(--gold-soft);
+      font-size: 0.84rem;
+    }
+    .small-print {
+      margin: 0;
+      color: #aab5a7;
+      font-size: 0.75rem;
+      line-height: 1.52;
+    }
+    .print-stage {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+      pointer-events: none;
+    }
+    #card-preview {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.25);
+    }
+    #card-preview[hidden] { display: none; }
+    #card-preview img {
+      display: block;
+      width: min(100%, 260px);
+      height: auto;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    #card-download {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #181e18;
+      font-weight: 600;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 860px) {
       main { padding-inline: 14px; }
-      .layout { grid-template-columns: 1fr; gap: 14px; }
+      .layout { grid-template-columns: 1fr; gap: 16px; }
       .side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .glass-card:first-child, .controls, .status, .small-print { grid-column: 1 / -1; }
+      .glass-card:first-child, .controls, .status, .small-print, #card-preview { grid-column: 1 / -1; }
     }
     @media (max-width: 520px) {
-      header { margin-bottom: 21px; }
-      .brand { font-size: .65rem; }
-      .layout { margin-top: 18px; }
+      header { margin-bottom: 18px; }
+      .brand { font-size: 0.66rem; }
+      .layout { margin-top: 16px; }
       .tree-stage { border-radius: 18px; }
       .side { grid-template-columns: 1fr; }
-      .glass-card:first-child, .controls, .status, .small-print { grid-column: auto; }
-      .qr-row { grid-template-columns: 96px 1fr; }
-      #qrCanvas { width: 96px; height: 96px; }
-      button { min-height: 48px; }
+      .glass-card:first-child, .controls, .status, .small-print, #card-preview { grid-column: auto; }
+      .qr-row { grid-template-columns: 92px 1fr; }
+      #qrCanvas { width: 92px; height: 92px; }
+      button { min-height: 46px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
       button:active { transform: none; }
     }
   </style>
@@ -115,13 +381,25 @@
     </header>
     <p class="eyebrow">A Little Magic Between the Two Towers</p>
     <h1>Your Christmas Tree</h1>
-    <p class="intro">一棵树，一枚只属于你的随机种子。拖动旋转它，轻触让星光散开；收藏卡和互动页面都能恢复同一棵树。旧链接保留名称、编号与配色，树形采用新版三维渲染。</p>
-    <details><summary>你也是海贼王的粉丝吗？</summary><button type="button" id="pirateTheme">当然，我喜欢</button> <button type="button" id="standardTheme">保持原样</button></details>
+    <p class="intro">一棵树，一枚只属于你的随机种子。拖动旋转它，轻触让星光散开；收藏卡和互动页面都能恢复同一棵树。旧链接保留名称、编号与配色，树形采用新版三维光学渲染。</p>
+    <details class="easter-egg">
+      <summary>你也是海贼王的粉丝吗？</summary>
+      <div class="egg-actions">
+        <button type="button" id="pirateTheme">当然，我喜欢</button>
+        <button type="button" id="standardTheme">保持原样</button>
+      </div>
+    </details>
     <section class="layout" aria-label="专属圣诞树">
       <div class="tree-stage">
-        <canvas id="treeCanvas" width="900" height="804" aria-label="可拖动旋转、触摸聚散的金色粒子圣诞树"></canvas>
-        <div class="stage-top"><span class="stage-label">A TREE MADE OF LIGHT</span><span class="stage-label" id="particleLabel">7200 LIGHTS</span></div>
-        <div class="stage-bottom"><span class="stage-label" id="environmentLabel">WINTER AIR</span><span class="gesture-tip">拖动旋转 · 轻触星火</span></div>
+        <canvas id="treeCanvas" width="900" height="804" aria-label="可拖动旋转、触摸聚散的三维星光圣诞树"></canvas>
+        <div class="stage-top">
+          <span class="stage-label">A TREE MADE OF LIGHT</span>
+          <span class="stage-label" id="particleLabel">7200 LIGHTS</span>
+        </div>
+        <div class="stage-bottom">
+          <span class="stage-label" id="environmentLabel">WINTER AIR</span>
+          <span class="gesture-tip">拖动旋转 · 轻触星火</span>
+        </div>
       </div>
       <aside class="side">
         <section class="glass-card" aria-live="polite">
@@ -129,11 +407,20 @@
           <h2 class="tree-name" id="treeName">The Lantern Between Towers</h2>
           <div class="serial" id="serial">BT-00000-00000-00000-00000-000000</div>
           <p class="blessing" id="blessing">May a small light find you on the longest night.</p>
-          <div class="palette-line"><span>专属配色</span><span class="swatches" id="swatches"></span><span id="paletteName"></span></div>
+          <div class="palette-line">
+            <span>专属配色</span>
+            <span class="swatches" id="swatches"></span>
+            <span id="paletteName"></span>
+          </div>
         </section>
         <section class="glass-card qr-row" id="qrRow" hidden>
-          <button type="button" id="qrZoom" aria-label="放大分享二维码" aria-expanded="false"><canvas id="qrCanvas" width="224" height="224" aria-label="当前圣诞树分享链接二维码"></canvas></button>
-          <div><p class="qr-title">把这枚星光寄出去</p><p class="qr-help">链接和二维码都含有树种子，打开后会恢复同一棵树。</p></div>
+          <button type="button" id="qrZoom" aria-label="放大分享二维码" aria-expanded="false">
+            <canvas id="qrCanvas" width="224" height="224" aria-label="当前圣诞树分享链接二维码"></canvas>
+          </button>
+          <div>
+            <p class="qr-title">把这枚星光寄出去</p>
+            <p class="qr-help">链接和二维码都含有树种子，打开后会恢复同一棵树。</p>
+          </div>
         </section>
         <section class="controls" aria-label="圣诞树操作">
           <button class="primary" id="saveTree" type="button">收藏这棵树</button>
@@ -141,6 +428,7 @@
           <button id="newTree" type="button">再遇见一棵树</button>
           <button id="surprise" type="button">点亮星火惊喜</button>
           <button id="resetView" type="button">回正视角</button>
+          <button id="toggleStyle" type="button" title="预览三种光影风格">切换光影风格</button>
           <button class="wide" id="exportCard" type="button">导出 1080×1920 收藏卡 PNG</button>
           <button class="wide" id="shareTree" type="button">复制互动分享链接</button>
           <input class="wide" id="shareUrl" type="text" aria-label="手动复制链接或树种子" readonly hidden>
@@ -156,16 +444,20 @@
     </section>
   </main>
   <canvas class="print-stage" id="printCanvas" width="1080" height="1920" aria-hidden="true"></canvas>
+
   <script>
     "use strict";
+
     const treeCanvas = document.querySelector("#treeCanvas");
     const treeCtx = treeCanvas.getContext("2d", { alpha: false });
     const qrCanvas = document.querySelector("#qrCanvas");
     const qrCtx = qrCanvas.getContext("2d");
     const printCanvas = document.querySelector("#printCanvas");
     const printCtx = printCanvas.getContext("2d");
+
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const storageKey = "bologna-christmas-2026-personal-tree";
+
     const paletteBook = [
       { name: "Bosco e champagne", bg: "#10201d", deep: "#285244", leaf: "#6e9b77", ribbon: "#d4aa5e", light: "#fae9b9", accent: "#f2ce83" },
       { name: "Blue hour", bg: "#101b2d", deep: "#344d72", leaf: "#769bb5", ribbon: "#b99bda", light: "#e4edff", accent: "#f2d18c" },
@@ -176,6 +468,7 @@
       { name: "Olive dusk", bg: "#202117", deep: "#626344", leaf: "#9d9c68", ribbon: "#c79d56", light: "#f2e5bc", accent: "#e4c478" },
       { name: "Silver night", bg: "#151e26", deep: "#526d7c", leaf: "#91aeb5", ribbon: "#bdc6c6", light: "#f1f1e5", accent: "#e5d5a5" }
     ];
+
     const treeNames = [
       "The Lantern under the Porticoes", "A Quiet Star for the Way Home", "The Winter Window in Bologna", "A Little Light between Towers",
       "The Velvet Night of Wishes", "The Amber Lantern on Via Zamboni", "The Hidden Light of Bologna", "A Golden Hour in Winter",
@@ -184,6 +477,7 @@
       "A Warm Room above the Portico", "The Bell that Kept the Night", "A Star on the Long Way Home", "The Quiet Hour between Towers",
       "The Winter Garden of Small Things", "A Lantern for December", "The Night the City Glowed", "A Place Saved beneath the Sky"
     ];
+
     const blessings = [
       "May a small light find you on the longest night.",
       "May your quiet wishes find their way home.",
@@ -198,7 +492,21 @@
       "May you find warmth in the places you already belong.",
       "May a bright thought meet you at just the right hour."
     ];
+
     const environments = ["Falling snow", "Rose petals", "A passing meteor"];
+    const stylesList = ["Spiral", "The Coded Christmas", "Digital Aurora"];
+    const styleIds = ["spiral", "coded", "aurora"];
+    function decodeStyle(value) { const i = styleIds.indexOf(value); return i < 0 ? null : stylesList[i]; }
+    function encodeStyle(value) { return styleIds[stylesList.indexOf(value)] || ""; }
+    function setTreeParams(url, seed) {
+      url.searchParams.set("s", seed);
+      url.searchParams.delete("t");
+      if (styleOverride) url.searchParams.set("v", encodeStyle(styleOverride));
+      else url.searchParams.delete("v");
+      url.hash = currentTheme ? "t=" + currentTheme : "";
+      return url;
+    }
+
     const QR_BLOCKS = [
       { data: [19], ecc: 7 }, { data: [34], ecc: 10 }, { data: [55], ecc: 15 },
       { data: [80], ecc: 20 }, { data: [108], ecc: 26 }, { data: [68, 68], ecc: 18 },
@@ -206,31 +514,43 @@
       { data: [68, 68, 69, 69], ecc: 18 }
     ];
     const QR_ALIGN = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+
     let currentSeed = "";
     let currentTheme = "";
+    let styleOverride = null;
     let currentTree = null;
     let particles = [];
-    let pointer = null;
+    let ambientParticles = [];
     let dragging = false;
     let dragOrigin = null;
     let moved = false;
     let lastPointer = null;
+    let pointerNorm = { x: 0, y: 0 };
     let rotation = 0;
+    let tiltPitch = 0.14; // Subtle camera elevation angle for true 3D perspective
+    let scatterAmount = 0; // Spring-physics scatter factor (0 = assembled, >0 = dispersed)
+    let scatterVelocity = 0;
     let burst = [];
     let frame = 0;
     let raf = 0;
     let lastFrameAt = 0;
+    const frameInterval = (window.matchMedia("(max-width: 540px)").matches || (navigator.deviceMemory || 8) <= 4) ? 1000 / 30 : 1000 / 60;
     let logicalWidth = 900;
     let logicalHeight = 804;
     let dpr = 1;
 
+    /* -------------------- Deterministic PRNG & Seed -------------------- */
     function seedHex() {
       const bytes = new Uint8Array(16);
       if (!window.crypto || typeof window.crypto.getRandomValues !== "function") throw new Error("secure_random_unavailable");
       window.crypto.getRandomValues(bytes);
       return Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
     }
-    function validSeed(value) { return typeof value === "string" && /^[0-9a-f]{32}$/i.test(value); }
+
+    function validSeed(value) {
+      return typeof value === "string" && /^[0-9a-f]{32}$/i.test(value);
+    }
+
     function makeRandom(seed) {
       const state = new Uint32Array(4);
       for (let i = 0; i < 4; i++) state[i] = Number.parseInt(seed.slice(i * 8, i * 8 + 8), 16) >>> 0;
@@ -243,7 +563,11 @@
         return result / 4294967296;
       };
     }
-    function choose(items, random) { return items[Math.floor(random() * items.length)]; }
+
+    function choose(items, random) {
+      return items[Math.floor(random() * items.length)];
+    }
+
     function serialFor(seed) {
       const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
       let value = 0;
@@ -262,19 +586,20 @@
       const groups = [encoded.slice(0, 5), encoded.slice(5, 10), encoded.slice(10, 15), encoded.slice(15, 20), encoded.slice(20)];
       return "BT-" + groups.join("-");
     }
+
     function createProfile(seed) {
       const random = makeRandom(seed);
-      const aspect = 0.62 + random() * 0.19;
+      const aspect = 0.60 + random() * 0.16;
       return {
-        style: ["Spiral", "The Coded Christmas", "Digital Aurora"][parseInt(seed.slice(-4), 16) % 3],
+        style: styleOverride || stylesList[parseInt(seed.slice(-4), 16) % 3],
         palette: paletteBook[Math.floor(random() * paletteBook.length)],
-        height: 0.68 + random() * 0.13,
+        height: 0.72 + random() * 0.08,
         aspect,
-        turns: 2.1 + random() * 2.7,
+        turns: 2.4 + random() * 2.3,
         tiers: 7 + Math.floor(random() * 5),
         starPoints: 5 + Math.floor(random() * 4),
-        glow: 0.62 + random() * 0.33,
-        spin: 0.00013 + random() * 0.00028,
+        glow: 0.72 + random() * 0.25,
+        spin: 0.0022 + random() * 0.0022,
         environment: Math.floor(random() * environments.length),
         name: choose(treeNames, random),
         blessing: choose(blessings, random),
@@ -283,95 +608,219 @@
         random
       };
     }
-    function drawStar(context, cx, cy, outer, inner, count, rotationAngle) {
-      context.beginPath();
-      for (let i = 0; i < count * 2; i++) {
-        const radius = i % 2 ? inner : outer;
-        const angle = rotationAngle - Math.PI / 2 + i * Math.PI / count;
-        const x = cx + Math.cos(angle) * radius;
-        const y = cy + Math.sin(angle) * radius;
-        if (i === 0) context.moveTo(x, y); else context.lineTo(x, y);
-      }
-      context.closePath();
-      context.fill();
-    }
-    const glowSprites = new Map();
-    function glowSprite(color) {
-      if (glowSprites.has(color)) return glowSprites.get(color);
-      const sprite = document.createElement("canvas");
-      sprite.width = sprite.height = 64;
-      const glowCtx = sprite.getContext("2d");
-      const gradient = glowCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
-      gradient.addColorStop(0, color + "78");
-      gradient.addColorStop(0.2, color + "55");
-      gradient.addColorStop(0.58, color + "1c");
-      gradient.addColorStop(1, color + "00");
-      glowCtx.fillStyle = gradient;
-      glowCtx.fillRect(0, 0, 64, 64);
-      glowSprites.set(color, sprite);
-      return sprite;
-    }
-    function paintGlow(ctx, x, y, radius, color, opacity) {
-      const size = Math.max(8, radius * 2);
-      const previousAlpha = ctx.globalAlpha;
-      ctx.globalAlpha = previousAlpha * opacity;
-      ctx.drawImage(glowSprite(color), x - size / 2, y - size / 2, size, size);
-      ctx.globalAlpha = previousAlpha;
-    }
-    function qualityCount() {
-      const width = Math.min(window.innerWidth || 360, window.screen && window.screen.width || 360);
-      const memory = navigator.deviceMemory || 8;
-      if (width < 540) return memory <= 2 ? 1200 : 2800;
-      if (memory <= 2) return 1800;
-      if (memory <= 4) return 4800;
-      return 7200;
-    }
-    function crownRadius(profile, height) {
-      const tier = height * profile.tiers;
-      const branch = profile.style === "The Coded Christmas"
-        ? 0.72 + (tier % 1) * 0.28
-        : 0.88 + Math.sin(tier * 2 * Math.PI) * 0.12;
-      return profile.aspect * 1.65 * Math.pow(height, 0.86) * branch;
-    }
-    function buildParticles(seed, profile, count) {
-      const random = makeRandom(seed);
-      const colors = profile.palette;
-      const particles = [];
-      for (let i = 0; i < count; i++) {
-        const height = random();
-        const angle = random() * 2 * Math.PI;
-        const density = Math.sqrt(random());
-        const choice = random();
-        const trunk = i % 30 === 0;
-        const radius = trunk ? 0.10 * density : crownRadius(profile, height) * (0.22 + 0.78 * density);
-        const glow = !trunk && choice < 0.12;
-        particles.push({
-          x: random() * 2 - 1, y: random() * 2 - 1,
-          tx: radius * Math.cos(angle), z: radius * Math.sin(angle),
-          ty: trunk ? 0.31 + height * 0.14 : -0.39 + height * 0.74,
-          size: 0.65 + random() * (glow ? 1.8 : 1.1),
-          phase: random() * 2 * Math.PI, glow,
-          color: glow ? colors.light : choice < 0.27 ? colors.ribbon : choice < 0.57 ? colors.leaf : colors.deep
-        });
-      }
-      return particles;
-    }
+
     function themedProfile(seed) {
       const profile = createProfile(seed);
       if (currentTheme !== "pirate") return profile;
-      return { ...profile, style: "Spiral", palette: { ...profile.palette, name: "Grand Line", bg: "#071829", deep: "#102d46", leaf: "#318a91", ribbon: "#e76549", accent: "#ffd278", light: "#fff2c6" } };
+      return {
+        ...profile,
+        style: styleOverride || "Spiral",
+        palette: {
+          ...profile.palette,
+          name: "Grand Line",
+          bg: "#071829",
+          deep: "#102d46",
+          leaf: "#318a91",
+          ribbon: "#e76549",
+          accent: "#ffd278",
+          light: "#fff2c6"
+        }
+      };
     }
+
+    /* -------------------- Volumetric Glow Sprites -------------------- */
+    const glowSprites = new Map();
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      const num = parseInt(clean.length === 3 ? clean.replace(/(.)/g, "$1$1") : clean, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function glowSprite(color, isStar = false) {
+      const key = color + (isStar ? "_star" : "_orb");
+      if (glowSprites.has(key)) return glowSprites.get(key);
+      const size = 96;
+      const half = size / 2;
+      const sprite = document.createElement("canvas");
+      sprite.width = sprite.height = size;
+      const gCtx = sprite.getContext("2d");
+      const { r, g, b } = hexToRgb(color);
+
+      const gradient = gCtx.createRadialGradient(half, half, 0, half, half, half);
+      gradient.addColorStop(0.0, `rgba(255, 252, 244, 0.95)`);
+      gradient.addColorStop(0.14, `rgba(${Math.min(255, r + 45)}, ${Math.min(255, g + 45)}, ${Math.min(255, b + 45)}, 0.72)`);
+      gradient.addColorStop(0.38, `rgba(${r}, ${g}, ${b}, 0.28)`);
+      gradient.addColorStop(0.72, `rgba(${r}, ${g}, ${b}, 0.06)`);
+      gradient.addColorStop(1.0, `rgba(${r}, ${g}, ${b}, 0.0)`);
+
+      gCtx.fillStyle = gradient;
+      gCtx.fillRect(0, 0, size, size);
+
+      if (isStar) {
+        gCtx.save();
+        gCtx.translate(half, half);
+        const flareGrad = gCtx.createRadialGradient(0, 0, 0, 0, 0, half * 0.92);
+        flareGrad.addColorStop(0, "rgba(255, 255, 255, 0.85)");
+        flareGrad.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, 0.35)`);
+        flareGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+        gCtx.fillStyle = flareGrad;
+        for (let rot = 0; rot < 2; rot++) {
+          gCtx.rotate(Math.PI / 2);
+          gCtx.beginPath();
+          gCtx.ellipse(0, 0, half * 0.9, 1.4, 0, 0, Math.PI * 2);
+          gCtx.fill();
+        }
+        gCtx.restore();
+      }
+
+      glowSprites.set(key, sprite);
+      return sprite;
+    }
+
+    function paintGlow(ctx, x, y, radius, color, opacity, isStar = false) {
+      if (opacity <= 0.005 || radius <= 0.3) return;
+      const drawSize = radius * 2;
+      const prevAlpha = ctx.globalAlpha;
+      ctx.globalAlpha = Math.min(1, prevAlpha * opacity);
+      ctx.drawImage(glowSprite(color, isStar), x - radius, y - radius, drawSize, drawSize);
+      ctx.globalAlpha = prevAlpha;
+    }
+
+    /* -------------------- Sculpted 3D Evergreen Geometry -------------------- */
+    function qualityCount() {
+      const width = Math.min(window.innerWidth || 360, window.screen && window.screen.width || 360);
+      const memory = navigator.deviceMemory || 8;
+      if (width < 540) return memory <= 2 ? 1600 : 3200;
+      if (memory <= 2) return 2400;
+      if (memory <= 4) return 5200;
+      return 7200;
+    }
+
+    // Sculpted layered bough profile: avoids flat triangular cones by creating overlapping evergreen skirts & branch lobes
+    function crownRadius(profile, hNorm, azimuth = 0) {
+      // hNorm: 0 at crown tip, 1 at lowest bough skirt
+      const clamped = Math.max(0.001, Math.min(1, hNorm));
+      const tierProgress = clamped * profile.tiers;
+      const tierFrac = tierProgress % 1;
+
+      // Sawtooth-smoothed bough skirt droop: flares outward toward bottom of each tier, tucks in under next tier
+      const skirtCurve = Math.pow(tierFrac, 0.78);
+      const tierEnvelope = 0.66 + 0.34 * skirtCurve;
+
+      // Subtle radial branch lobes around the circumference
+      const lobeCount = 5 + (profile.tiers % 3);
+      const branchLobe = 0.91 + 0.09 * Math.cos(azimuth * lobeCount + Math.floor(tierProgress) * 1.4);
+
+      // Gentle S-curve taper near tip and flare near base
+      const overallCone = Math.pow(clamped, 0.84) * (1 - 0.06 * Math.pow(clamped, 3));
+      return profile.aspect * 1.38 * overallCone * tierEnvelope * branchLobe;
+    }
+
+    function buildParticles(seed, profile, count) {
+      const random = makeRandom(seed);
+      const colors = profile.palette;
+      const list = [];
+
+      for (let i = 0; i < count; i++) {
+        const isTrunk = i % 28 === 0;
+        // Bias particle density slightly toward outer bough tips & mid-crown for rich silhouette definition
+        const h = Math.pow(random(), 0.88);
+        const angle = random() * Math.PI * 2;
+        const radialRand = random();
+        // Shell weighting: 65% near outer needles, 35% inner volumetric core
+        const shell = radialRand < 0.65
+          ? 0.72 + 0.28 * Math.sqrt(random())
+          : 0.18 + 0.56 * Math.sqrt(random());
+
+        const radius = isTrunk
+          ? 0.065 * Math.sqrt(random())
+          : crownRadius(profile, h, angle) * shell;
+
+        // Slight organic vertical droop at bough tips
+        const boughDroop = isTrunk ? 0 : Math.pow(shell, 2) * 0.024;
+        const ty = isTrunk
+          ? 0.34 + h * 0.11
+          : -0.42 + h * 0.77 + boughDroop;
+
+        const choice = random();
+        const isOrnament = !isTrunk && choice < 0.095;
+        const isSparkle = !isTrunk && !isOrnament && choice < 0.24;
+
+        let color;
+        if (isTrunk) {
+          color = colors.deep;
+        } else if (isOrnament) {
+          color = choice < 0.05 ? colors.light : colors.accent;
+        } else if (isSparkle) {
+          color = colors.ribbon;
+        } else if (shell > 0.78) {
+          color = colors.leaf;
+        } else {
+          color = colors.deep;
+        }
+
+        // Scatter vector for interactive starlight burst
+        const scatterTheta = random() * Math.PI * 2;
+        const scatterPhi = (random() - 0.5) * Math.PI;
+        const scatterDist = 0.55 + random() * 1.15;
+
+        list.push({
+          sx: Math.cos(scatterTheta) * Math.cos(scatterPhi) * scatterDist,
+          sy: Math.sin(scatterPhi) * scatterDist * 0.85,
+          sz: Math.sin(scatterTheta) * Math.cos(scatterPhi) * scatterDist,
+          tx: radius * Math.cos(angle),
+          ty,
+          tz: radius * Math.sin(angle),
+          hNorm: h,
+          shell,
+          size: isOrnament
+            ? 1.55 + random() * 1.25
+            : isSparkle
+              ? 0.95 + random() * 0.85
+              : 0.62 + random() * 0.65,
+          phase: random() * Math.PI * 2,
+          twinkleSpeed: 0.0014 + random() * 0.0022,
+          isOrnament,
+          isSparkle,
+          isTrunk,
+          color
+        });
+      }
+
+      // Build persistent 3D ambient star/snow/petal field
+      ambientParticles = [];
+      const ambCount = 135;
+      for (let i = 0; i < ambCount; i++) {
+        ambientParticles.push({
+          x: random(),
+          y: random(),
+          z: 0.25 + random() * 0.95, // Depth factor for parallax
+          radius: 0.7 + random() * (i % 9 === 0 ? 2.1 : 1.1),
+          speedY: 0.006 + random() * 0.016,
+          driftPhase: random() * Math.PI * 2,
+          alpha: 0.16 + random() * 0.48,
+          isAccent: i % 4 === 0,
+          rot: random() * Math.PI
+        });
+      }
+
+      return list;
+    }
+
     function setTheme(profile) {
       document.documentElement.style.setProperty("--night", profile.palette.bg);
       document.documentElement.style.setProperty("--night-soft", profile.palette.deep);
       document.documentElement.style.setProperty("--gold", profile.palette.accent);
       document.documentElement.style.setProperty("--gold-soft", profile.palette.light);
+
       document.querySelector("#treeName").textContent = profile.name;
       document.querySelector("#serial").textContent = profile.serial;
       document.querySelector("#blessing").textContent = profile.blessing;
       document.querySelector("#paletteName").textContent = profile.style + " · " + profile.palette.name;
       document.querySelector("#particleLabel").textContent = particles.length + " LIGHTS";
       document.querySelector("#environmentLabel").textContent = environments[profile.environment].toUpperCase();
+
       const swatches = document.querySelector("#swatches");
       swatches.replaceChildren();
       [profile.palette.bg, profile.palette.deep, profile.palette.leaf, profile.palette.ribbon, profile.palette.light].forEach(color => {
@@ -380,28 +829,36 @@
         swatches.append(swatch);
       });
     }
+
     function newTree(seed, options = {}) {
       currentSeed = seed.toLowerCase();
       currentTree = themedProfile(currentSeed);
       particles = buildParticles(currentSeed, currentTree, qualityCount());
       rotation = currentTree.random() * Math.PI * 2;
+      tiltPitch = 0.13;
+      scatterAmount = 0;
+      scatterVelocity = 0;
       setTheme(currentTree);
+
       const publicUrl = shareUrl();
       const qrEnabled = Boolean(publicUrl && makeQrMatrix(publicUrl));
       drawQr(publicUrl);
       document.querySelector("#qrRow").hidden = !qrEnabled;
+
       if (options.updateAddress && location.protocol !== "file:") {
-        const url = new URL(location.href);
-        url.searchParams.set("s", currentSeed);
-        url.searchParams.delete("t");
-        url.hash = currentTheme ? "t=" + currentTheme : "";
-        history.replaceState(null, "", url);
+        try {
+          const url = new URL(location.href);
+          setTreeParams(url, currentSeed);
+          history.replaceState(null, "", url);
+        } catch {}
       }
       draw();
     }
+
     function shareUrl() {
       return shareUrlFor(currentSeed);
     }
+
     function resize() {
       const rect = treeCanvas.getBoundingClientRect();
       if (!rect.width) return;
@@ -413,356 +870,780 @@
       treeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       draw();
     }
-    function projectParticle(point, cx, cy, scaleX, scaleY, angle, time, spread) {
-      const sway = reducedMotion ? 0 : Math.sin(time * 0.00055 + point.phase) * 0.006;
-      const x = (point.tx + sway) * scaleX;
-      const y = point.ty * scaleY;
-      const z = point.z * scaleX;
-      const rotatedX = x * Math.cos(angle) - z * Math.sin(angle);
-      const rotatedZ = x * Math.sin(angle) + z * Math.cos(angle);
-      const focal = scaleX * 4.1;
-      const perspective = focal / (focal + rotatedZ);
-      const burstX = spread ? point.x * scaleX * spread : 0;
-      const burstY = spread ? point.y * scaleY * spread : 0;
-      return { x: cx + rotatedX * perspective + burstX, y: cy + y * perspective + burstY, size: point.size * Math.max(0.55, perspective) };
+
+    /* -------------------- 3D Projection with Camera Pitch -------------------- */
+    function project3D(px, py, pz, cx, cy, scaleX, scaleY, yaw, pitch) {
+      const cosY = Math.cos(yaw);
+      const sinY = Math.sin(yaw);
+      const rx = px * cosY - pz * sinY;
+      const rz = px * sinY + pz * cosY;
+
+      const cosP = Math.cos(pitch);
+      const sinP = Math.sin(pitch);
+      const ry = py * cosP - rz * sinP;
+      const finalZ = py * sinP + rz * cosP;
+
+      const focal = 3.85;
+      const perspective = focal / (focal + finalZ);
+      return {
+        x: cx + rx * scaleX * perspective,
+        y: cy + ry * scaleY * perspective,
+        z: finalZ,
+        perspective
+      };
     }
-    function drawAmbient(ctx, width, height, profile, time, exportMode) {
-      const random = makeRandom(currentSeed);
-      const count = exportMode ? 170 : 115;
-      for (let i = 0; i < count; i++) {
-        const x = random() * width;
-        let y = random() * height;
-        if (!reducedMotion && !exportMode) y = (y + time * (0.008 + random() * 0.018)) % height;
-        const radius = 0.5 + random() * (i % 11 === 0 ? 1.8 : 0.8);
-        const colors = profile.palette;
-        ctx.globalAlpha = 0.2 + random() * 0.56;
-        ctx.fillStyle = i % 5 === 0 ? colors.light : colors.accent;
-        if (profile.environment === 1 && i % 3 === 0) {
-          ctx.save(); ctx.translate(x, y); ctx.rotate(random() * Math.PI); ctx.fillRect(-radius, -radius * 0.45, radius * 2, radius * 0.9); ctx.restore();
-        } else {
-          ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-    function auroraRibbonHalfWidth(progress, ribbonWidth) {
-      const t = Math.max(0, Math.min(1, progress));
-      return ribbonWidth * (0.12 + 0.88 * Math.pow(Math.sin(Math.PI * t), 0.72));
-    }
-    function drawAuroraCurtains(ctx, width, height, time, exportMode) {
-      const colors = ["#64d9ff", "#67ffd0", "#8aa7ff", "#9de5ff"];
-      const drift = reducedMotion || exportMode ? 0 : time * 0.00012;
-      ctx.save();
-      ctx.globalCompositeOperation = "screen";
-      const ribbons = 3;
-      for (let ribbon = 0; ribbon < ribbons; ribbon++) {
-        const color = colors[ribbon % colors.length];
-        const center = width * (0.18 + ribbon * 0.31);
-        const ribbonWidth = width * (0.105 + (ribbon % 2) * 0.035);
-        const top = height * (0.025 + ribbon * 0.018);
-        const floor = height * (0.34 + (ribbon % 2) * 0.065);
-        const gradient = ctx.createLinearGradient(center - ribbonWidth * 1.8, 0, center + ribbonWidth * 1.8, 0);
-        gradient.addColorStop(0, color + "00");
-        gradient.addColorStop(0.18, color + "08");
-        gradient.addColorStop(0.42, color + "22");
-        gradient.addColorStop(0.58, color + "28");
-        gradient.addColorStop(0.84, color + "0b");
-        gradient.addColorStop(1, color + "00");
-        const centerAt = y => center + Math.sin(y / height * 7.1 + ribbon * 1.2 + drift) * width * 0.072 +
-          Math.sin(y / height * 15.4 + ribbon * 2.1 - drift * 0.65) * width * 0.022;
-        const halfAt = y => auroraRibbonHalfWidth((y - top) / Math.max(1, floor - top), ribbonWidth);
-        const edge = (y, side) => centerAt(y) + side * halfAt(y);
-        ctx.beginPath();
-        ctx.moveTo(edge(top, -1), top);
-        for (let y = top + height * 0.012; y < floor; y += height * 0.012) ctx.lineTo(edge(y, -1), y);
-        ctx.lineTo(edge(floor, -1), floor);
-        for (let y = floor; y >= top; y -= height * 0.012) ctx.lineTo(edge(y, 1), y);
-        ctx.closePath();
-        ctx.fillStyle = gradient;
-        ctx.globalAlpha = 0.5 - ribbon * 0.065;
-        ctx.shadowColor = color + "50";
-        ctx.shadowBlur = width * 0.035;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-      }
-      ctx.restore();
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
-    }
-    function drawCodeFirework(ctx, x, y, radius, color, phase) {
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = Math.max(1, radius * 0.035);
-      ctx.globalAlpha = 0.35 + phase * 0.18;
-      for (let ray = 0; ray < 12; ray++) {
-        const angle = Math.PI * 2 * ray / 12;
-        const inner = radius * (0.3 + (ray % 3) * 0.04);
-        const outer = radius * (0.72 + (ray % 2) * 0.17);
-        ctx.beginPath();
-        ctx.moveTo(x + Math.cos(angle) * inner, y + Math.sin(angle) * inner);
-        ctx.lineTo(x + Math.cos(angle) * outer, y + Math.sin(angle) * outer);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 0.8;
-      ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
-      ctx.restore();
-    }
-    function drawCodedAtmosphere(ctx, width, height, time, exportMode) {
-      const random = makeRandom(currentSeed);
-      const snow = [".", "·", "+", "*", "x"];
-      const drift = reducedMotion || exportMode ? 0 : time * 0.012;
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      for (let i = 0; i < 96; i++) {
-        const x = (random() * width + drift * (0.35 + random())) % width;
-        const y = (random() * height + drift * (0.5 + random())) % height;
-        const color = i % 4 === 0 ? "#ffe8a0" : i % 3 === 0 ? "#8ceeff" : "#82efb0";
-        ctx.globalAlpha = 0.18 + random() * 0.45;
-        if (i % 5 === 0) {
-          ctx.fillStyle = color;
-          ctx.font = Math.max(7, Math.round(width / 85)) + "px monospace";
-          ctx.fillText(snow[i % snow.length], x, y);
-        } else {
-          ctx.fillStyle = color;
-          const pixel = Math.max(1, width * (i % 11 === 0 ? 0.003 : 0.0015));
-          ctx.fillRect(x, y, pixel, pixel);
-        }
-      }
-      const burstY = height * 0.22;
-      drawCodeFirework(ctx, width * 0.11, burstY, Math.min(width, height) * 0.045, "#71f5c2", 0.8);
-      drawCodeFirework(ctx, width * 0.89, burstY * 1.28, Math.min(width, height) * 0.038, "#ffcf72", 0.55);
-      if (!exportMode && !reducedMotion && (time % 11500) < 1500) {
-        const progress = (time % 11500) / 1500;
-        ctx.globalAlpha = 0.72 * Math.sin(Math.PI * progress);
-        ctx.strokeStyle = "#d4fbff"; ctx.lineWidth = Math.max(1, width * 0.002);
-        ctx.beginPath(); ctx.moveTo(width * (0.76 - progress * 0.4), height * (0.06 + progress * 0.2));
-        ctx.lineTo(width * (0.81 - progress * 0.4), height * (0.015 + progress * 0.2)); ctx.stroke();
-      }
-      ctx.restore();
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
-    }
-    function drawHelix(ctx, cx, cy, treeWidth, treeHeight, profile, time, angle, exportMode, aurora = false) {
-      const strands = aurora ? 2 : 3;
-      const colors = aurora ? ["#86efff", "#7df5d0"] : [profile.palette.accent, profile.palette.light, profile.palette.ribbon];
-      const wave = reducedMotion || exportMode ? 0 : time * (aurora ? 0.00025 : 0.00018);
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      for (let strand = 0; strand < strands; strand++) {
-        const count = aurora ? 172 : 208;
-        for (let step = 0; step < count; step++) {
-          const t = step / (count - 1);
-          const phase = t * Math.PI * 2 * profile.turns + strand * Math.PI * 2 / strands + angle + wave;
-          const radius = crownRadius(profile, t) * treeWidth * 1.035;
-          const z = Math.cos(phase) * radius;
-          const focal = treeWidth * 4.1;
-          const perspective = focal / (focal + z);
-          const x = cx + Math.sin(phase) * radius * perspective;
-          const y = cy + (-0.39 + t * 0.74) * treeHeight * perspective;
-          const color = colors[strand % colors.length];
-          const bead = treeHeight * (aurora ? 0.0027 : 0.0023) * (0.78 + (step % 5) * 0.08);
-          if (step % (aurora ? 7 : 9) === 0) paintGlow(ctx, x, y, treeHeight * (aurora ? 0.018 : 0.014), color, aurora ? 0.5 : 0.42);
-          ctx.fillStyle = color;
-          ctx.globalAlpha = aurora ? 0.45 + (step % 4) * 0.08 : 0.34 + (step % 5) * 0.08;
-          ctx.beginPath(); ctx.arc(x, y, Math.max(0.75, bead), 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      ctx.restore();
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
-    }
-    function drawCodedTiers(ctx, cx, cy, treeWidth, treeHeight, profile, width, angle) {
-      const font = Math.max(8, Math.round(width / 78));
-      const glyphs = ["0", "1", "*", "+", "x", "·", "°", "∙", "✦"];
-      const colors = ["#70edaa", "#9aeaff", "#ffe18d", "#ff91ce"];
-      const random = makeRandom(currentSeed);
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = font + "px monospace";
-      for (let row = 0; row < 30; row++) {
-        const height = (row + 0.5) / 30;
-        const radius = crownRadius(profile, height) * treeWidth;
-        const count = Math.max(3, Math.floor(2 * Math.PI * radius / (font * 1.8)));
-        for (let column = 0; column < count; column++) {
-          const azimuth = column / count * 2 * Math.PI + row * 0.37 + angle;
-          const depth = Math.sin(azimuth) * radius;
-          const perspective = treeWidth * 4.1 / (treeWidth * 4.1 + depth);
-          const x = cx + Math.cos(azimuth) * radius * perspective;
-          const y = cy + (-0.39 + height * 0.74) * treeHeight * perspective;
-          ctx.globalAlpha = depth > 0 ? 0.24 : 0.65;
-          ctx.fillStyle = colors[(row + column) % colors.length];
-          ctx.fillText(glyphs[Math.floor(random() * glyphs.length)], x, y);
-        }
-      }
-      ctx.restore();
-    }
-    function topperCenterY(profile, cy, treeHeight) {
-      return cy - treeHeight * 0.445;
-    }
-    function topperGlowStyle(profile) {
-      if (profile.style === "The Coded Christmas") return { radius: 0.1, alpha: 0.4 };
-      if (profile.style === "Digital Aurora") return { radius: 0.135, alpha: 0.68 };
-      return { radius: 0.145, alpha: 0.78 };
-    }
-    function drawTopper(ctx, cx, cy, treeWidth, treeHeight, profile, time, exportMode) {
-      const x = cx;
-      const y = topperCenterY(profile, cy, treeHeight);
-      const glow = topperGlowStyle(profile);
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      if (profile.style === "The Coded Christmas") {
-        const cell = Math.max(2, treeHeight * 0.012);
-        const pattern = ["00100", "01110", "11111", "01110", "00100"];
-        const colors = ["#a9ffcf", "#ffe08d", "#8de9ff", "#ff9bd0"];
-        ctx.fillStyle = colors[profile.starPoints % colors.length];
-        for (let row = 0; row < pattern.length; row++) for (let col = 0; col < pattern[row].length; col++) {
-          if (pattern[row][col] === "1") ctx.fillRect(x + (col - 2) * cell - cell / 2, y + (row - 2) * cell - cell / 2, cell, cell);
-        }
-        paintGlow(ctx, x, y, treeHeight * glow.radius, "#79f2a6", glow.alpha);
-      } else if (profile.style === "Digital Aurora") {
-        paintGlow(ctx, x, y, treeHeight * glow.radius, "#86efff", glow.alpha);
-        ctx.strokeStyle = "#c7ffff"; ctx.lineWidth = Math.max(1, treeHeight * 0.004);
-        ctx.beginPath(); ctx.ellipse(x, y, treeHeight * 0.065, treeHeight * 0.022, -0.38, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = "#e6ffff";
-        ctx.beginPath(); ctx.moveTo(x, y - treeHeight * 0.057); ctx.lineTo(x + treeHeight * 0.036, y); ctx.lineTo(x, y + treeHeight * 0.057); ctx.lineTo(x - treeHeight * 0.036, y); ctx.closePath(); ctx.fill();
-      } else {
-        paintGlow(ctx, x, y, treeHeight * glow.radius, profile.palette.accent, glow.alpha);
-        ctx.fillStyle = profile.palette.light;
-        drawStar(ctx, x, y, treeHeight * 0.052, treeHeight * 0.019, profile.starPoints, -Math.PI / 2 + (exportMode ? 0 : Math.sin(time * 0.0005) * 0.12));
-      }
-      ctx.restore();
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
-    }
-    function drawParticles(ctx, list, width, height, profile, time, angle, spread, exportMode, paintBackground = true) {
-      if (paintBackground) {
-        const background = ctx.createRadialGradient(width * 0.5, height * 0.5, 0, width * 0.5, height * 0.5, Math.max(width, height) * 0.72);
-        background.addColorStop(0, profile.palette.deep);
-        background.addColorStop(1, profile.palette.bg);
-        ctx.fillStyle = background;
+
+    /* -------------------- Atmospheric Background & Environment -------------------- */
+    function drawStageBackdrop(ctx, width, height, profile, exportMode) {
+      const { bg, deep, accent } = profile.palette;
+      const { r, g, b } = hexToRgb(deep);
+      const { r: ar, g: ag, b: ab } = hexToRgb(accent);
+
+      // Deep velvety nocturnal base
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
+      baseGrad.addColorStop(0, bg);
+      baseGrad.addColorStop(0.55, `rgba(${Math.round(r * 0.42)}, ${Math.round(g * 0.42)}, ${Math.round(b * 0.42)}, 1)`);
+      baseGrad.addColorStop(1, "#06090b");
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Soft central celestial backlight behind the tree
+      const halo = ctx.createRadialGradient(width * 0.5, height * 0.47, 10, width * 0.5, height * 0.47, Math.max(width, height) * 0.62);
+      halo.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.42)`);
+      halo.addColorStop(0.45, `rgba(${ar}, ${ag}, ${ab}, 0.08)`);
+      halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle horizon vignette for depth
+      if (!exportMode) {
+        const vig = ctx.createRadialGradient(width * 0.5, height * 0.5, width * 0.25, width * 0.5, height * 0.5, width * 0.78);
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(1, "rgba(2,4,6,0.46)");
+        ctx.fillStyle = vig;
         ctx.fillRect(0, 0, width, height);
       }
-      drawAmbient(ctx, width, height, profile, time, exportMode);
-      if (profile.style === "Digital Aurora") drawAuroraCurtains(ctx, width, height, time, exportMode);
-      if (profile.style === "The Coded Christmas") drawCodedAtmosphere(ctx, width, height, time, exportMode);
-      const coded = profile.style === "The Coded Christmas";
-      const aurora = profile.style === "Digital Aurora";
-      if (coded) { ctx.font = Math.max(7, Math.round(width / 76)) + "px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; }
-      ctx.globalCompositeOperation = "lighter";
-      const treeHeight = Math.min(height * profile.height, width * 1.03) * (width < 540 ? 0.92 : 1);
-      const treeWidth = Math.min(treeHeight * profile.aspect * 1.68, width * 0.42 / Math.max(0.3, profile.aspect * 0.96));
-      const cx = width * 0.5;
-      const cy = height * (exportMode ? 0.47 : 0.5);
-      for (let i = 0; i < list.length; i++) {
-        if (coded && i % 2 !== 0) continue;
-        const point = list[i];
-        const projected = projectParticle(point, cx, cy, treeWidth, treeHeight, angle, time, spread);
-        const shimmer = reducedMotion || exportMode ? 0 : Math.sin(time * 0.0018 + point.phase) * 0.22;
-        ctx.globalAlpha = Math.max(0.24, Math.min(1, (point.glow ? 0.78 : 0.56) + shimmer)) * profile.glow;
-        const color = coded ? ["#79f2a6", "#ffe188", "#80daff", "#f799d2"][Math.floor((point.ty + 1) * 2) % 4] : aurora ? (point.glow ? "#d7ffff" : "#6baaff") : point.color;
-        ctx.fillStyle = color;
-        if (coded) {
-          if (point.glow && i % 6 === 0) paintGlow(ctx, projected.x, projected.y, projected.size * 4.5, color, 0.45);
-          ctx.fillText(["·", "+", "*", "0", "1", "/", "\\", "x"][i % 8], projected.x, projected.y);
-          continue;
+    }
+
+    function drawAuroraCurtains(ctx, width, height, profile, time, exportMode) {
+      const { leaf, light, accent } = profile.palette;
+      const colors = [leaf, light, accent];
+      const drift = reducedMotion || exportMode ? 0 : time * 0.00018;
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+
+      for (let ribbon = 0; ribbon < 3; ribbon++) {
+        const color = colors[ribbon % colors.length];
+        const { r, g, b } = hexToRgb(color);
+        const center = width * (0.22 + ribbon * 0.28);
+        const ribbonWidth = width * (0.14 + (ribbon % 2) * 0.04);
+        const top = height * (0.04 + ribbon * 0.02);
+        const floor = height * (0.38 + (ribbon % 2) * 0.06);
+
+        const gradient = ctx.createLinearGradient(0, top, 0, floor);
+        gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.0)`);
+        gradient.addColorStop(0.28, `rgba(${r}, ${g}, ${b}, 0.14)`);
+        gradient.addColorStop(0.68, `rgba(${r}, ${g}, ${b}, 0.08)`);
+        gradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0.0)`);
+
+        const centerAt = y =>
+          center +
+          Math.sin((y / height) * 6.2 + ribbon * 1.4 + drift) * width * 0.065 +
+          Math.cos((y / height) * 11.5 - drift * 0.8) * width * 0.022;
+
+        ctx.beginPath();
+        ctx.moveTo(centerAt(top) - ribbonWidth * 0.5, top);
+        for (let y = top; y <= floor; y += height * 0.015) {
+          const waveW = ribbonWidth * (0.4 + 0.6 * Math.sin(((y - top) / (floor - top)) * Math.PI));
+          ctx.lineTo(centerAt(y) - waveW, y);
         }
-        const size = projected.size * (exportMode ? 1.16 : 1);
-        if (point.glow && size > 1.45) {
-          paintGlow(ctx, projected.x, projected.y, size * (aurora ? 5.4 : 4.6), color, aurora ? 0.78 : 0.62);
-          ctx.globalAlpha = Math.min(1, 0.78 + shimmer);
+        for (let y = floor; y >= top; y -= height * 0.015) {
+          const waveW = ribbonWidth * (0.4 + 0.6 * Math.sin(((y - top) / (floor - top)) * Math.PI));
+          ctx.lineTo(centerAt(y) + waveW, y);
         }
-        ctx.beginPath(); ctx.arc(projected.x, projected.y, Math.max(0.5, size), 0, Math.PI * 2); ctx.fill();
+        ctx.closePath();
+        ctx.fillStyle = gradient;
+        ctx.fill();
       }
-      ctx.globalCompositeOperation = "source-over";
+      ctx.restore();
+    }
+
+    function drawAmbient(ctx, width, height, profile, time, exportMode) {
+      const colors = profile.palette;
+      const parallaxX = exportMode ? 0 : pointerNorm.x * 16;
+      const parallaxY = exportMode ? 0 : pointerNorm.y * 10;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      for (let i = 0; i < ambientParticles.length; i++) {
+        const p = ambientParticles[i];
+        const t = reducedMotion || exportMode ? 0 : time;
+        const sway = Math.sin(t * 0.0006 + p.driftPhase) * 14 * p.z;
+        const x = ((p.x * width + sway + parallaxX * p.z) % width + width) % width;
+        const y = ((p.y * height + t * p.speedY * p.z + parallaxY * p.z) % height + height) % height;
+        const color = p.isAccent ? colors.light : colors.accent;
+
+        ctx.globalAlpha = p.alpha * (0.45 + 0.55 * p.z);
+        if (profile.environment === 1 && i % 3 === 0) {
+          // Soft drifting rose petal silhouette
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(p.rot + t * 0.0008);
+          ctx.fillStyle = colors.ribbon;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.radius * 1.9, p.radius * 0.9, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          // Soft bokeh snow / starlight
+          if (p.radius > 1.8) {
+            paintGlow(ctx, x, y, p.radius * 3.2, color, 0.45);
+          }
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x, y, p.radius * (0.6 + p.z * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Occasional graceful shooting star in environment 2 ("A passing meteor")
+      if (!exportMode && !reducedMotion && profile.environment === 2) {
+        const cycle = time % 9000;
+        if (cycle < 1400) {
+          const prog = cycle / 1400;
+          const ease = 1 - Math.pow(1 - prog, 2);
+          const sx = width * (0.82 - ease * 0.48);
+          const sy = height * (0.08 + ease * 0.24);
+          const tailX = sx + width * 0.09 * (1 - prog * 0.4);
+          const tailY = sy - height * 0.045 * (1 - prog * 0.4);
+          const grad = ctx.createLinearGradient(sx, sy, tailX, tailY);
+          grad.addColorStop(0, colors.light);
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.globalAlpha = Math.sin(Math.PI * prog) * 0.75;
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+          paintGlow(ctx, sx, sy, 8, colors.light, 0.8);
+        }
+      }
+
+      ctx.restore();
       ctx.globalAlpha = 1;
-      if (!spread) {
-        if (coded) drawCodedTiers(ctx, cx, cy, treeWidth, treeHeight, profile, width, angle);
-        else drawHelix(ctx, cx, cy, treeWidth, treeHeight, profile, time, angle, exportMode, aurora);
-        drawTopper(ctx, cx, cy, treeWidth, treeHeight, profile, time, exportMode);
+    }
+
+    /* -------------------- Ground Starlight Rings (Spatial Anchor) -------------------- */
+    function drawGroundRings(ctx, cx, cy, treeWidth, treeHeight, profile, angle, pitch, time, exportMode, groundScale = 1) {
+      const baseY = 0.455; // Just beneath the tapered trunk
+      const { accent, light, leaf } = profile.palette;
+      const pulse = reducedMotion || exportMode ? 0 : Math.sin(time * 0.0012) * 0.08;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      // Soft pool reflection beneath the tree
+      const poolProj = project3D(0, baseY, 0, cx, cy, treeWidth, treeHeight, angle, pitch);
+      paintGlow(ctx, poolProj.x, poolProj.y, treeWidth * 0.95, accent, 0.22 + pulse * 0.3);
+
+      // Two delicate concentric orbital starlight rings
+      const rings = [
+        { r: 0.72, dots: 64, color: accent, alpha: 0.32 },
+        { r: 1.04, dots: 84, color: light, alpha: 0.20 }
+      ];
+
+      rings.forEach((ring, rIdx) => {
+        const steps = ring.dots;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const theta = (i / steps) * Math.PI * 2 + angle * (rIdx === 0 ? 0.5 : -0.35);
+          const px = Math.cos(theta) * ring.r * groundScale;
+          const pz = Math.sin(theta) * ring.r * groundScale;
+          const proj = project3D(px, baseY, pz, cx, cy, treeWidth, treeHeight, 0, pitch);
+          if (i === 0) ctx.moveTo(proj.x, proj.y);
+          else ctx.lineTo(proj.x, proj.y);
+        }
+        ctx.strokeStyle = ring.color;
+        ctx.globalAlpha = ring.alpha * 0.55;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Sparkle nodes along the orbital ring
+        for (let i = 0; i < steps; i += 4) {
+          const theta = (i / steps) * Math.PI * 2 + angle * (rIdx === 0 ? 0.5 : -0.35);
+          const px = Math.cos(theta) * ring.r * groundScale;
+          const pz = Math.sin(theta) * ring.r * groundScale;
+          const proj = project3D(px, baseY, pz, cx, cy, treeWidth, treeHeight, 0, pitch);
+          const depthFade = proj.z > 0 ? 0.45 : 1.0;
+          ctx.globalAlpha = ring.alpha * depthFade * (0.7 + 0.3 * Math.sin(i + time * 0.002));
+          ctx.fillStyle = i % 8 === 0 ? light : leaf;
+          ctx.beginPath();
+          ctx.arc(proj.x, proj.y, (i % 8 === 0 ? 1.6 : 1.0) * proj.perspective, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    /* -------------------- Silky Helical Light Ribbons -------------------- */
+    function drawHelix(ctx, cx, cy, treeWidth, treeHeight, profile, time, angle, pitch, exportMode) {
+      const isAurora = profile.style === "Digital Aurora";
+      const strands = isAurora ? 2 : 2;
+      const colors = isAurora
+        ? [profile.palette.light, profile.palette.leaf]
+        : [profile.palette.accent, profile.palette.light];
+      const wave = reducedMotion || exportMode ? 0 : time * (isAurora ? 0.00035 : 0.00024);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      for (let strand = 0; strand < strands; strand++) {
+        const count = 210;
+        const color = colors[strand % colors.length];
+        const pts = [];
+
+        for (let step = 0; step < count; step++) {
+          const t = step / (count - 1);
+          const phase = t * Math.PI * 2 * profile.turns + (strand * Math.PI * 2) / strands + wave;
+          const radius = crownRadius(profile, t, phase) * 1.03;
+          const px = Math.cos(phase) * radius;
+          const pz = Math.sin(phase) * radius;
+          const py = -0.42 + t * 0.77;
+          const proj = project3D(px, py, pz, cx, cy, treeWidth, treeHeight, angle, pitch);
+          pts.push({ ...proj, t, step });
+        }
+
+        // Draw luminous continuous silk filament
+        for (let i = 1; i < pts.length; i++) {
+          const p0 = pts[i - 1];
+          const p1 = pts[i];
+          const frontFactor = p1.z < 0 ? 1.0 : 0.28; // Dimmer behind the tree for genuine 3D occlusion feel
+          const taper = Math.sin(Math.PI * Math.min(1, p1.t * 1.08));
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = (isAurora ? 0.42 : 0.36) * frontFactor * (0.3 + 0.7 * taper);
+          ctx.lineWidth = Math.max(0.7, treeHeight * 0.0026 * p1.perspective);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+
+        // Draw sparkling light beads along the ribbon
+        for (let i = 0; i < pts.length; i += 4) {
+          const p = pts[i];
+          const frontFactor = p.z < 0 ? 1.0 : 0.32;
+          const beadSize = Math.max(0.8, treeHeight * 0.0028 * p.perspective);
+          if (i % 12 === 0 && p.z < 0.1) {
+            paintGlow(ctx, p.x, p.y, beadSize * 5.2, color, 0.55 * frontFactor);
+          }
+          ctx.fillStyle = profile.palette.light;
+          ctx.globalAlpha = 0.72 * frontFactor;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, beadSize, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    /* -------------------- Refined "Constellation Cipher" Tiers (Replaces Harsh ASCII) -------------------- */
+    function drawConstellationTiers(ctx, cx, cy, treeWidth, treeHeight, profile, angle, pitch, time, exportMode) {
+      // Harmonious geometric astrolabe rings & diamond star nodes strictly using the active palette
+      const { accent, light, ribbon } = profile.palette;
+      const tierCount = profile.tiers;
+      const shimmerPhase = reducedMotion || exportMode ? 0 : time * 0.0012;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      for (let tier = 1; tier <= tierCount; tier++) {
+        const h = tier / (tierCount + 0.4);
+        const radius = crownRadius(profile, h, 0) * 1.01;
+        const py = -0.42 + h * 0.77;
+        const nodes = Math.max(6, Math.round(tier * 3.2));
+
+        // Delicate orbital thread linking nodes on each bough tier
+        ctx.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const a = (i / 48) * Math.PI * 2 + tier * 0.4;
+          const proj = project3D(Math.cos(a) * radius, py, Math.sin(a) * radius, cx, cy, treeWidth, treeHeight, angle, pitch);
+          if (i === 0) ctx.moveTo(proj.x, proj.y);
+          else ctx.lineTo(proj.x, proj.y);
+        }
+        ctx.strokeStyle = ribbon;
+        ctx.globalAlpha = 0.22;
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+
+        // Crisp geometric diamond & 4-point starlight nodes
+        for (let n = 0; n < nodes; n++) {
+          const a = (n / nodes) * Math.PI * 2 + tier * 0.45;
+          const proj = project3D(Math.cos(a) * radius, py, Math.sin(a) * radius, cx, cy, treeWidth, treeHeight, angle, pitch);
+          const frontFactor = proj.z < 0 ? 1.0 : 0.26;
+          const pulse = 0.75 + 0.25 * Math.sin(shimmerPhase + tier + n);
+          const r = Math.max(1.4, treeHeight * 0.0042 * proj.perspective);
+
+          if (n % 3 === 0 && proj.z < 0) {
+            paintGlow(ctx, proj.x, proj.y, r * 4.5, accent, 0.55 * pulse);
+          }
+
+          ctx.globalAlpha = 0.85 * frontFactor * pulse;
+          ctx.fillStyle = n % 2 === 0 ? light : accent;
+          ctx.beginPath();
+          ctx.moveTo(proj.x, proj.y - r * 1.35);
+          ctx.lineTo(proj.x + r, proj.y);
+          ctx.lineTo(proj.x, proj.y + r * 1.35);
+          ctx.lineTo(proj.x - r, proj.y);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    /* -------------------- Exquisite Multi-Layered Crown Star -------------------- */
+    function drawStarShape(context, cx, cy, outer, inner, count, rotationAngle) {
+      context.beginPath();
+      for (let i = 0; i < count * 2; i++) {
+        const radius = i % 2 ? inner : outer;
+        const angle = rotationAngle + (i * Math.PI) / count;
+        const x = cx + Math.cos(angle) * radius;
+        const y = cy + Math.sin(angle) * radius;
+        if (i === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.closePath();
+      context.fill();
+    }
+
+    function drawTopper(ctx, cx, cy, treeWidth, treeHeight, profile, angle, pitch, time, exportMode) {
+      const tipProj = project3D(0, -0.468, 0, cx, cy, treeWidth, treeHeight, angle, pitch);
+      const x = tipProj.x;
+      const y = tipProj.y;
+      const { accent, light, ribbon } = profile.palette;
+      const breathe = reducedMotion || exportMode ? 1 : 0.92 + 0.08 * Math.sin(time * 0.0022);
+      const spin = reducedMotion || exportMode ? 0 : Math.sin(time * 0.0007) * 0.14;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      // 1. Wide volumetric atmospheric halo
+      paintGlow(ctx, x, y, treeHeight * 0.14 * breathe, accent, 0.52);
+      // 2. Concentrated starlight core with crisp cross-flares
+      paintGlow(ctx, x, y, treeHeight * 0.075 * breathe, light, 0.88, true);
+
+      if (profile.style === "The Coded Christmas") {
+        // Astrolabe compass ring + faceted diamond star
+        ctx.strokeStyle = ribbon;
+        ctx.globalAlpha = 0.65;
+        ctx.lineWidth = Math.max(1, treeHeight * 0.0025);
+        ctx.beginPath();
+        ctx.arc(x, y, treeHeight * 0.044, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = light;
+        drawStarShape(ctx, x, y, treeHeight * 0.048, treeHeight * 0.011, 4, -Math.PI / 2 + spin);
+        drawStarShape(ctx, x, y, treeHeight * 0.028, treeHeight * 0.008, 4, -Math.PI / 4 + spin);
+      } else if (profile.style === "Digital Aurora") {
+        // Celestial orbital ring + elongated polar star
+        ctx.strokeStyle = light;
+        ctx.globalAlpha = 0.7;
+        ctx.lineWidth = Math.max(1.1, treeHeight * 0.0028);
+        ctx.beginPath();
+        ctx.ellipse(x, y, treeHeight * 0.056, treeHeight * 0.018, -0.32, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.globalAlpha = 0.96;
+        ctx.fillStyle = light;
+        drawStarShape(ctx, x, y, treeHeight * 0.052, treeHeight * 0.013, 4, -Math.PI / 2);
+      } else {
+        // Classic multi-pointed celestial star with inner warm core
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = accent;
+        drawStarShape(ctx, x, y, treeHeight * 0.048, treeHeight * 0.018, profile.starPoints, -Math.PI / 2 + spin);
+        ctx.fillStyle = light;
+        drawStarShape(ctx, x, y, treeHeight * 0.032, treeHeight * 0.011, profile.starPoints, -Math.PI / 2 + spin);
+      }
+
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    /* -------------------- Main 3D Particle Tree Renderer -------------------- */
+    function drawParticles(ctx, list, width, height, profile, time, angle, pitch, spread, exportMode, paintBackground = true) {
+      if (paintBackground) {
+        drawStageBackdrop(ctx, width, height, profile, exportMode);
+      }
+
+      drawAmbient(ctx, width, height, profile, time, exportMode);
+
+      if (profile.style === "Digital Aurora") {
+        drawAuroraCurtains(ctx, width, height, profile, time, exportMode);
+      }
+
+      // Carefully proportioned framing so star topper and ground rings sit cleanly inside canvas
+      const treeHeight = Math.min(height * profile.height, width * 0.95) * (width < 540 ? 0.92 : 0.96);
+      const treeWidth = Math.min(treeHeight * profile.aspect * 1.45, width * 0.40);
+      const cx = width * 0.5;
+      const cy = height * (exportMode ? 0.485 : 0.505);
+
+      // Ground orbital rings anchor the tree in 3D space
+      if (spread < 0.35) {
+        let groundScale = 1;
+        const margin = Math.min(12, width * 0.025);
+        for (let attempt = 0; attempt < 18; attempt++) {
+          let fits = true;
+          for (let j = 0; j < 72; j++) {
+            const theta = j * Math.PI * 2 / 72;
+            const p = project3D(Math.cos(theta) * 1.04 * groundScale, 0.455, Math.sin(theta) * 1.04 * groundScale, cx, cy, treeWidth, treeHeight, 0, pitch);
+            if (p.x < margin || p.x > width - margin || p.y < margin || p.y > height - margin) { fits = false; break; }
+          }
+          if (fits) break;
+          groundScale *= 0.91;
+        }
+        drawGroundRings(ctx, cx, cy, treeWidth, treeHeight, profile, angle, pitch, time, exportMode, groundScale);
+      }
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      const isAurora = profile.style === "Digital Aurora";
+      const isConstellation = profile.style === "The Coded Christmas";
+
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        const sway = reducedMotion || exportMode ? 0 : Math.sin(time * 0.0007 + p.phase) * 0.005 * p.shell;
+
+        // Smooth interpolation between assembled tree and scattered starlight nebula
+        const swirlAngle = spread * 1.8 * (1 - p.hNorm * 0.5);
+        const cosS = Math.cos(swirlAngle);
+        const sinS = Math.sin(swirlAngle);
+        const rawX = p.tx + sway + p.sx * spread;
+        const rawZ = p.tz + p.sz * spread;
+        const px = rawX * cosS - rawZ * sinS;
+        const pz = rawX * sinS + rawZ * cosS;
+        const py = p.ty + p.sy * spread;
+
+        const proj = project3D(px, py, pz, cx, cy, treeWidth, treeHeight, angle, pitch);
+
+        // Depth attenuation: particles on the far side of the 3D cone are softer, giving unmistakable 3D volume
+        const depthNorm = Math.max(0, Math.min(1, (0.65 - proj.z) / 1.3));
+        const depthAlpha = 0.26 + 0.74 * depthNorm;
+
+        const shimmer = reducedMotion || exportMode ? 0 : Math.sin(time * p.twinkleSpeed + p.phase) * 0.22;
+        const baseAlpha = p.isOrnament ? 0.88 : p.isSparkle ? 0.72 : 0.52;
+        const alpha = Math.max(0.12, Math.min(1, (baseAlpha + shimmer) * depthAlpha * profile.glow));
+
+        const size = Math.max(0.55, p.size * proj.perspective * (exportMode ? 1.15 : 1.0));
+
+        // Render soft radial glow halos for ornaments & foreground sparkles
+        if (p.isOrnament && proj.z < 0.25) {
+          const haloRadius = size * (isAurora ? 5.8 : 4.8);
+          paintGlow(ctx, proj.x, proj.y, haloRadius, p.color, alpha * 0.65);
+        } else if (p.isSparkle && i % 3 === 0 && proj.z < 0.1) {
+          paintGlow(ctx, proj.x, proj.y, size * 3.4, p.color, alpha * 0.42);
+        }
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.isOrnament ? profile.palette.light : p.color;
+
+        if (isConstellation && p.isOrnament) {
+          // Crisp star-diamond facet for Constellation Cipher ornaments
+          const d = size * 1.45;
+          ctx.beginPath();
+          ctx.moveTo(proj.x, proj.y - d);
+          ctx.lineTo(proj.x + d * 0.78, proj.y);
+          ctx.lineTo(proj.x, proj.y + d);
+          ctx.lineTo(proj.x - d * 0.78, proj.y);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(proj.x, proj.y, size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+      ctx.globalAlpha = 1;
+
+      if (spread < 0.22) {
+        if (isConstellation) {
+          drawConstellationTiers(ctx, cx, cy, treeWidth, treeHeight, profile, angle, pitch, time, exportMode);
+          drawHelix(ctx, cx, cy, treeWidth, treeHeight, profile, time, angle, pitch, exportMode);
+        } else {
+          drawHelix(ctx, cx, cy, treeWidth, treeHeight, profile, time, angle, pitch, exportMode);
+        }
+        drawTopper(ctx, cx, cy, treeWidth, treeHeight, profile, angle, pitch, time, exportMode);
       }
     }
+
     function draw() {
       if (!currentTree || !logicalWidth || !logicalHeight) return;
       const time = reducedMotion ? 0 : performance.now();
-      const autoRotation = reducedMotion ? 0 : frame * currentTree.spin;
-      const angle = rotation + autoRotation;
-      const spread = burst.length ? 0.28 : 0;
-      drawParticles(treeCtx, particles, logicalWidth, logicalHeight, currentTree, time, angle, spread, false);
+
+      // Update spring physics for starlight scatter & reform
+      if (scatterAmount > 0.0005 || Math.abs(scatterVelocity) > 0.0005) {
+        const springK = 0.028;
+        const damping = 0.84;
+        scatterVelocity += -scatterAmount * springK;
+        scatterVelocity *= damping;
+        scatterAmount = Math.max(0, scatterAmount + scatterVelocity);
+      } else {
+        scatterAmount = 0;
+        scatterVelocity = 0;
+      }
+
+      if (!dragging && !reducedMotion) {
+        rotation += currentTree.spin;
+      }
+
+      drawParticles(treeCtx, particles, logicalWidth, logicalHeight, currentTree, time, rotation, tiltPitch, scatterAmount, false);
+
+      // Render interactive click/tap spark burst
       if (burst.length) {
+        treeCtx.save();
         treeCtx.globalCompositeOperation = "lighter";
         for (const spark of burst) {
-          spark.x += spark.vx; spark.y += spark.vy; spark.life -= 0.018;
-          treeCtx.globalAlpha = Math.max(0, spark.life);
-          treeCtx.fillStyle = spark.color;
-          treeCtx.beginPath(); treeCtx.arc(spark.x, spark.y, spark.size, 0, Math.PI * 2); treeCtx.fill();
+          spark.x += spark.vx;
+          spark.y += spark.vy;
+          spark.vx *= 0.96;
+          spark.vy *= 0.96;
+          spark.life -= 0.022;
+          if (spark.life > 0) {
+            paintGlow(treeCtx, spark.x, spark.y, spark.size * 3.5, spark.color, spark.life * 0.55);
+            treeCtx.globalAlpha = Math.max(0, spark.life);
+            treeCtx.fillStyle = spark.color;
+            treeCtx.beginPath();
+            treeCtx.arc(spark.x, spark.y, spark.size, 0, Math.PI * 2);
+            treeCtx.fill();
+          }
         }
-        treeCtx.globalCompositeOperation = "source-over";
+        treeCtx.restore();
         treeCtx.globalAlpha = 1;
         burst = burst.filter(spark => spark.life > 0);
       }
+
       frame++;
     }
+
     function loop(time) {
       if (document.hidden || reducedMotion) return;
-      if (time - lastFrameAt >= 33) { draw(); lastFrameAt = time; }
+      if (time - lastFrameAt >= frameInterval - 1) {
+        draw();
+        lastFrameAt = time;
+      }
       raf = requestAnimationFrame(loop);
     }
+
     function startAnimation() {
       cancelAnimationFrame(raf);
-      if (document.hidden || reducedMotion) { draw(); return; }
+      if (document.hidden || reducedMotion) {
+        draw();
+        return;
+      }
       raf = requestAnimationFrame(loop);
     }
-    function surprise() {
-      const random = currentTree.random;
-      const rect = treeCanvas.getBoundingClientRect();
-      const centerX = logicalWidth / 2;
-      const centerY = logicalHeight * 0.48;
-      burst = [];
-      for (let i = 0; i < 110; i++) {
-        const angle = random() * Math.PI * 2;
-        const speed = 0.8 + random() * 4.2;
-        burst.push({ x: centerX, y: centerY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, size: 1 + random() * 2.5, color: i % 4 === 0 ? currentTree.palette.light : currentTree.palette.accent });
-      }
-      if (reducedMotion) draw();
-      document.querySelector("#status").textContent = "一小束星火，替这棵树点亮了冬夜。";
+
+    /* -------------------- Interactive Controls & Physics -------------------- */
+    function setStatus(message) {
+      document.querySelector("#status").textContent = message;
     }
-    function setStatus(message) { document.querySelector("#status").textContent = message; }
+
+    function triggerBurstAt(x, y) {
+      const random = currentTree.random;
+      burst = [];
+      for (let i = 0; i < 85; i++) {
+        const angle = random() * Math.PI * 2;
+        const speed = 1.2 + random() * 5.2;
+        burst.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          size: 1.1 + random() * 2.2,
+          color: i % 3 === 0 ? currentTree.palette.light : currentTree.palette.accent
+        });
+      }
+      // Impulse outward so the tree particles gracefully scatter and swirl back
+      scatterVelocity = Math.min(0.11, scatterVelocity + 0.075);
+      setStatus("星火轻散，漫天星光正为你重新凝聚。");
+      if (reducedMotion) draw();
+    }
+
+    treeCanvas.addEventListener("pointerdown", event => {
+      dragging = true;
+      moved = false;
+      dragOrigin = { x: event.clientX, y: event.clientY };
+      lastPointer = { x: event.clientX, y: event.clientY };
+      treeCanvas.setPointerCapture(event.pointerId);
+    });
+
+    treeCanvas.addEventListener("pointermove", event => {
+      const rect = treeCanvas.getBoundingClientRect();
+      if (rect.width && rect.height) {
+        pointerNorm.x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+        pointerNorm.y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+      }
+      if (!dragging || !lastPointer) return;
+      if (!moved && Math.hypot(event.clientX - dragOrigin.x, event.clientY - dragOrigin.y) < 5) return;
+      moved = true;
+      const deltaX = event.clientX - lastPointer.x;
+      const deltaY = event.clientY - lastPointer.y;
+      rotation += deltaX * 0.0085;
+      tiltPitch = Math.max(-0.22, Math.min(0.42, tiltPitch + deltaY * 0.004));
+      lastPointer = { x: event.clientX, y: event.clientY };
+      if (reducedMotion) draw();
+    });
+
+    treeCanvas.addEventListener("pointerup", event => {
+      dragging = false;
+      lastPointer = null;
+      try { treeCanvas.releasePointerCapture(event.pointerId); } catch {}
+    });
+
+    treeCanvas.addEventListener("pointercancel", () => {
+      dragging = false;
+      lastPointer = null;
+    });
+
+    treeCanvas.addEventListener("click", event => {
+      if (moved) return;
+      const rect = treeCanvas.getBoundingClientRect();
+      triggerBurstAt(
+        ((event.clientX - rect.left) * logicalWidth) / rect.width,
+        ((event.clientY - rect.top) * logicalHeight) / rect.height
+      );
+    });
+
+    document.querySelector("#qrZoom").addEventListener("click", event => {
+      const button = event.currentTarget;
+      button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true"));
+    });
+
+    document.querySelector("#pirateTheme").addEventListener("click", () => {
+      // Preserve current ordinary tree, including any legacy theme and manual style.
+      const previous = setTreeParams(new URL(location.href), currentSeed);
+      try { history.replaceState(null, "", previous); } catch {}
+      const next = new URL("./grand-line-christmas.html", location.href);
+      next.searchParams.set("s", currentSeed);
+      if (styleOverride) next.searchParams.set("v", encodeStyle(styleOverride));
+      if (currentTheme) next.searchParams.set("t", currentTheme);
+      location.assign(next.href);
+    });
+    document.querySelector("#standardTheme").addEventListener("click", () => {
+      currentTheme = "";
+      newTree(currentSeed, { updateAddress: true });
+      setStatus("已恢复原圣诞树配色。");
+    });
+
+    document.querySelector("#resetView").addEventListener("click", () => {
+      rotation = 0;
+      tiltPitch = 0.13;
+      scatterAmount = 0;
+      scatterVelocity = 0;
+      frame = 0;
+      draw();
+      setStatus("视角已回正。");
+    });
+
+    document.querySelector("#toggleStyle").addEventListener("click", () => {
+      const idx = stylesList.indexOf(currentTree.style);
+      styleOverride = stylesList[(idx + 1) % stylesList.length];
+      newTree(currentSeed, { updateAddress: true });
+      setStatus("已切换至「" + styleOverride + "」光影风格。");
+    });
+
+    document.querySelector("#surprise").addEventListener("click", () => {
+      triggerBurstAt(logicalWidth * 0.5, logicalHeight * 0.44);
+    });
+
+    document.querySelector("#newTree").addEventListener("click", () => {
+      try {
+        styleOverride = null;
+        newTree(seedHex(), { updateAddress: true });
+        document.querySelector("#saveTree").textContent = "收藏这棵树";
+        setStatus("新树已生成。此前收藏的树保持不变。");
+      } catch {
+        setStatus("当前浏览器无法安全生成新的随机种子。");
+      }
+    });
+
     function saveTree() {
       try {
         localStorage.setItem(storageKey, currentSeed);
         localStorage.setItem(storageKey + ".theme", currentTheme);
+        localStorage.setItem(storageKey + ".style", encodeStyle(styleOverride));
         document.querySelector("#saveTree").textContent = "已收藏这棵树";
         document.querySelector("#restoreTree").disabled = false;
         setStatus("已收藏。新生成的树不会覆盖这枚种子。");
       } catch {
-        setStatus("浏览器未允许本地存储，请使用分享链接保存这棵树。");
+        setStatus("浏览器未允许本地存储，请使用分享链接或复制种子保存。");
       }
     }
+
     function restoreTree() {
       try {
         const saved = localStorage.getItem(storageKey);
-        if (!validSeed(saved)) { setStatus("此浏览器还没有收藏树。"); return; }
+        if (!validSeed(saved)) {
+          setStatus("此浏览器还没有收藏树。");
+          return;
+        }
+        styleOverride = decodeStyle(localStorage.getItem(storageKey + ".style"));
         currentTheme = localStorage.getItem(storageKey + ".theme") === "pirate" ? "pirate" : "";
         newTree(saved, { updateAddress: true });
         document.querySelector("#saveTree").textContent = "替换收藏树";
         setStatus("已恢复收藏的圣诞树。");
-      } catch { setStatus("无法读取本地收藏，请检查浏览器存储权限。"); }
+      } catch {
+        setStatus("无法读取本地收藏，请检查浏览器存储权限。");
+      }
     }
+
     async function copyShareLink() {
       const url = shareUrl();
       const field = document.querySelector("#shareUrl");
       field.value = url || currentSeed;
       try {
-        await navigator.clipboard.writeText(field.value);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(field.value);
+        } else {
+          throw new Error("fallback");
+        }
         field.hidden = true;
         setStatus(url ? "互动分享链接已复制。" : "树种子已复制。");
       } catch {
-        field.hidden = false; field.focus(); field.select();
-        setStatus(url ? "链接已选中，请复制。" : "树种子已选中，请复制。");
+        field.hidden = false;
+        field.focus();
+        field.select();
+        try {
+          document.execCommand("copy");
+          setStatus(url ? "互动分享链接已复制。" : "树种子已复制。");
+        } catch {
+          setStatus(url ? "链接已选中，请手动复制。" : "树种子已选中，请手动复制。");
+        }
       }
     }
+
+    document.querySelector("#saveTree").addEventListener("click", saveTree);
+    document.querySelector("#restoreTree").addEventListener("click", restoreTree);
+    document.querySelector("#shareTree").addEventListener("click", copyShareLink);
+    document.querySelector("#exportCard").addEventListener("click", exportCard);
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", startAnimation);
+    window.addEventListener("pagehide", () => cancelAnimationFrame(raf));
+    window.addEventListener("pageshow", event => { if (event.persisted) startAnimation(); });
+
+    /* -------------------- Built-in Reed-Solomon QR Matrix -------------------- */
     function renderQr(text) {
       const matrix = text ? makeQrMatrix(text) : null;
       const ctx = qrCtx;
@@ -770,10 +1651,15 @@
       ctx.fillStyle = "#f8f2e4";
       ctx.fillRect(0, 0, size, size);
       if (!matrix) {
-        ctx.fillStyle = "#4a4334"; ctx.font = "16px sans-serif"; ctx.textAlign = "center"; ctx.fillText(text ? "链接过长" : "托管后可扫码", size / 2, size / 2); return;
+        ctx.fillStyle = "#4a4334";
+        ctx.font = "16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(text ? "链接过长" : "托管后可扫码", size / 2, size / 2);
+        return;
       }
       paintQrModules(ctx, matrix, 0, 0, size);
     }
+
     function makeQrMatrix(text) {
       const bytes = Array.from(new TextEncoder().encode(text));
       let version = 0;
@@ -795,7 +1681,8 @@
       while (bits.length % 8) bits.push(0);
       const data = [];
       for (let i = 0; i < bits.length; i += 8) {
-        let value = 0; for (let j = 0; j < 8; j++) value = (value << 1) | bits[i + j];
+        let value = 0;
+        for (let j = 0; j < 8; j++) value = (value << 1) | bits[i + j];
         data.push(value);
       }
       for (let pad = 0; data.length < dataCapacity; pad++) data.push(pad % 2 ? 0x11 : 0xec);
@@ -813,6 +1700,7 @@
       for (let i = 0; i < blockInfo.ecc; i++) for (const block of blocks) codewords.push(block.ecc[i]);
       return qrChooseMask(version, codewords);
     }
+
     function gfMultiply(x, y) {
       let result = 0;
       for (let i = 0; i < 8; i++) {
@@ -823,6 +1711,7 @@
       }
       return result;
     }
+
     function rsDivisor(degree) {
       const result = new Array(degree).fill(0);
       result[degree - 1] = 1;
@@ -836,6 +1725,7 @@
       }
       return result;
     }
+
     function rsRemainder(data, divisor) {
       const result = new Array(divisor.length).fill(0);
       for (const value of data) {
@@ -845,6 +1735,7 @@
       }
       return result;
     }
+
     function qrChooseMask(version, codewords) {
       const size = version * 4 + 17;
       const base = Array.from({ length: size }, () => new Array(size).fill(false));
@@ -873,7 +1764,7 @@
         const versionData = version << 12;
         const versionBits = versionData | bchRemainder(versionData, 0x1f25);
         for (let bit = 0; bit < 18; bit++) {
-          const column = size - 11 + bit % 3;
+          const column = size - 11 + (bit % 3);
           const row = Math.floor(bit / 3);
           const dark = Boolean(versionBits & (1 << bit));
           setFunction(column, row, dark);
@@ -906,6 +1797,7 @@
       }
       return best;
     }
+
     function maskCondition(mask, x, y) {
       const product = x * y;
       if (mask === 0) return (x + y) % 2 === 0;
@@ -913,16 +1805,18 @@
       if (mask === 2) return x % 3 === 0;
       if (mask === 3) return (x + y) % 3 === 0;
       if (mask === 4) return (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0;
-      if (mask === 5) return product % 2 + product % 3 === 0;
-      if (mask === 6) return (product % 2 + product % 3) % 2 === 0;
-      return ((x + y) % 2 + product % 3) % 2 === 0;
+      if (mask === 5) return (product % 2) + (product % 3) === 0;
+      if (mask === 6) return ((product % 2) + (product % 3)) % 2 === 0;
+      return (((x + y) % 2) + (product % 3)) % 2 === 0;
     }
+
     function bchRemainder(value, polynomial) {
       let remainder = value;
       const degree = 31 - Math.clz32(polynomial);
       while (remainder && 31 - Math.clz32(remainder) >= degree) remainder ^= polynomial << ((31 - Math.clz32(remainder)) - degree);
       return remainder;
     }
+
     function putQrFormat(matrix, functions, mask) {
       const size = matrix.length;
       const data = (1 << 3) | mask;
@@ -935,6 +1829,7 @@
       for (let i = 8; i < 15; i++) set(8, size - 15 + i, (bits >>> i) & 1);
       set(8, size - 8, 1);
     }
+
     function qrPenalty(matrix) {
       const size = matrix.length;
       let score = 0;
@@ -960,172 +1855,36 @@
         if (matrix[y][x + 1] === value && matrix[y + 1][x] === value && matrix[y + 1][x + 1] === value) score += 3;
       }
       const darkCount = matrix.reduce((sum, row) => sum + row.filter(Boolean).length, 0);
-      const percent = darkCount * 100 / (size * size);
+      const percent = (darkCount * 100) / (size * size);
       score += Math.floor(Math.abs(percent - 50) / 5) * 10;
       return score;
     }
-    function drawQr(text) { renderQr(text); }
-    function drawCollectionCard(seed) {
-      const exportProfile = themedProfile(seed);
-      const exportParticles = buildParticles(seed, exportProfile, 9500);
-      const ctx = printCtx;
-      const width = printCanvas.width;
-      const height = printCanvas.height;
-      const coded = exportProfile.style === "The Coded Christmas";
-      const aurora = exportProfile.style === "Digital Aurora";
-      const frameColor = coded ? "#6ce9a8" : aurora ? "#79dfff" : "#d8bd7c";
-      const cardName = coded ? exportProfile.name.toUpperCase() : exportProfile.name;
-      const background = ctx.createLinearGradient(0, 0, width * 0.3, height);
-      if (coded) {
-        background.addColorStop(0, "#07130e"); background.addColorStop(0.54, "#090e11"); background.addColorStop(1, "#111a17");
-      } else if (aurora) {
-        background.addColorStop(0, "#09182a"); background.addColorStop(0.52, "#101c35"); background.addColorStop(1, "#101020");
-      } else {
-        background.addColorStop(0, "#142521"); background.addColorStop(0.54, "#101a18"); background.addColorStop(1, "#231d19");
-      }
-      ctx.fillStyle = background; ctx.fillRect(0, 0, width, height);
-      const glowColor = coded ? "#53e59a" : aurora ? "#55cfff" : exportProfile.palette.accent;
-      const glow = ctx.createRadialGradient(width * 0.5, 820, 20, width * 0.5, 820, 700);
-      glow.addColorStop(0, glowColor + "38"); glow.addColorStop(1, "transparent");
-      ctx.fillStyle = glow; ctx.fillRect(0, 120, width, 1280);
-      const random = makeRandom(seed);
-      if (coded) {
-        ctx.strokeStyle = "#8be8ad12"; ctx.lineWidth = 1;
-        for (let x = 48; x < width; x += 32) { ctx.beginPath(); ctx.moveTo(x, 40); ctx.lineTo(x, height - 40); ctx.stroke(); }
-        for (let y = 48; y < height; y += 32) { ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(width - 40, y); ctx.stroke(); }
-      }
-      for (let i = 0; i < 210; i++) {
-        ctx.globalAlpha = 0.16 + random() * 0.52;
-        ctx.fillStyle = i % 5 === 0 ? exportProfile.palette.light : frameColor;
-        const x = random() * width, y = random() * height, r = 1 + random() * (i % 12 === 0 ? 3.5 : 1.5);
-        if (coded && i % 3 === 0) ctx.fillRect(Math.round(x), Math.round(y), Math.ceil(r), Math.ceil(r));
-        else { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
-      }
-      ctx.globalAlpha = 1;
-      ctx.save();
-      ctx.strokeStyle = frameColor; ctx.globalAlpha = coded ? 0.52 : 0.38; ctx.lineWidth = 2;
-      if (coded) ctx.strokeRect(30, 30, width - 60, height - 60);
-      else { ctx.beginPath(); ctx.roundRect(30, 30, width - 60, height - 60, 24); ctx.stroke(); }
-      ctx.globalAlpha = coded ? 0.34 : 0.22; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.roundRect(44, 44, width - 88, height - 88, coded ? 0 : 18); ctx.stroke();
-      ctx.restore();
-      ctx.save();
-      ctx.translate(0, 470);
-      ctx.translate(0, 425);
-      ctx.scale(0.88, 0.84);
-      ctx.translate(0, -425);
-      drawParticles(ctx, exportParticles, width, 850, exportProfile, 0, 0, 0, true, false);
-      ctx.restore();
-      ctx.textAlign = "center";
-      ctx.fillStyle = coded ? "#b6ffd3" : aurora ? "#c8f4ff" : exportProfile.palette.light;
-      ctx.font = coded ? "600 23px 'Courier New', monospace" : "500 25px Georgia, serif";
-      ctx.letterSpacing = coded ? "3px" : "6px";
-      ctx.fillText(coded ? "BOLOGNA_STUDENTS  //  XMAS_2026" : "BOLOGNA STUDENTS  ·  CHRISTMAS 2026", width / 2, 96);
-      ctx.letterSpacing = "0px";
-      ctx.fillStyle = coded ? "#87d9a9" : aurora ? "#a6d9ee" : "#d4c398";
-      ctx.font = coded ? "italic 28px 'Courier New', monospace" : "italic 31px Georgia, serif";
-      ctx.fillText("A Little Magic Between the Two Towers", width / 2, 160);
-      ctx.fillStyle = coded ? "#d1ffe1" : aurora ? "#d7f6ff" : "#f4e5bd";
-      const nameFamily = coded ? "'Courier New', monospace" : "Georgia, serif";
-      let nameSize = coded ? 58 : 74;
-      ctx.font = `500 ${nameSize}px ${nameFamily}`;
-      const maxNameWidth = width - 112;
-      while (ctx.measureText(cardName).width > maxNameWidth && nameSize > 38) {
-        nameSize -= 2; ctx.font = `500 ${nameSize}px ${nameFamily}`;
-      }
-      ctx.fillText(cardName, width / 2, 282, maxNameWidth);
-      ctx.fillStyle = coded ? "#9cc9ad" : aurora ? "#b8dce8" : "#d6c9ab";
-      ctx.font = "29px 'Noto Serif SC', 'Microsoft YaHei', serif";
-      ctx.fillText("一棵只属于此刻的冬日圣诞树", width / 2, 337);
-      ctx.fillStyle = frameColor;
-      ctx.font = coded ? "17px 'Courier New', monospace" : "17px Georgia, serif";
-      ctx.fillText(coded ? "[ UNIQUE SEED ARCHIVE ]" : aurora ? "✧  A WINTER LIGHT, HELD IN TIME  ✧" : "A ONE-OF-A-KIND WINTER KEEPSAKE", width / 2, 383);
-      ctx.fillStyle = coded ? "#d4ffe1" : aurora ? "#c9f4ff" : exportProfile.palette.light;
-      const blessingWords = exportProfile.blessing.split(/\s+/);
-      let blessingSize = 36;
-      let blessingLines = [];
-      do {
-        ctx.font = `italic ${blessingSize}px Georgia, serif`;
-        blessingLines = [];
-        let line = "";
-        for (const word of blessingWords) {
-          const candidate = line ? line + " " + word : word;
-          if (line && ctx.measureText(candidate).width > width - 150) {
-            blessingLines.push(line); line = word;
-          } else line = candidate;
-        }
-        if (line) blessingLines.push(line);
-        if (blessingLines.length <= 2 || blessingSize <= 24) break;
-        blessingSize -= 2;
-      } while (blessingSize >= 24);
-      const blessingLineHeight = Math.round(blessingSize * 1.28);
-      const blessingTop = 1434 - ((blessingLines.length - 1) * blessingLineHeight) / 2;
-      blessingLines.forEach((line, index) => ctx.fillText(line, width / 2, blessingTop + index * blessingLineHeight, width - 150));
-      ctx.fillStyle = coded ? "#8ae9ac" : aurora ? "#9edff4" : "#d8c99f";
-      ctx.font = "26px 'Courier New', monospace";
-      const serialY = blessingTop + blessingLines.length * blessingLineHeight + 11;
-      ctx.fillText(exportProfile.serial, width / 2, serialY, width - 150);
-      const link = shareUrlFor(seed);
-      const qr = link ? makeQrMatrix(link) : null;
-      if (qr) {
-        const boxTop = Math.max(1540, serialY + 28);
-        ctx.fillStyle = coded ? "#0b1510" : aurora ? "#101a29" : "#191b17";
-        ctx.beginPath(); ctx.roundRect(365, boxTop, 350, 248, coded ? 2 : 22); ctx.fill();
-        ctx.strokeStyle = frameColor; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.62;
-        ctx.beginPath(); ctx.roundRect(365, boxTop, 350, 248, coded ? 2 : 22); ctx.stroke(); ctx.globalAlpha = 1;
-        ctx.fillStyle = frameColor; ctx.font = coded ? "18px 'Courier New', monospace" : "17px Georgia, serif";
-        ctx.fillText(coded ? "SCAN://OPEN_TREE" : aurora ? "OPEN YOUR WINTER LIGHT" : "A LINK BACK TO YOUR TREE", width / 2, boxTop + 27);
-        paintQrOnCard(ctx, qr, 462, boxTop + 42, 156);
-        ctx.fillStyle = coded ? "#c0e7cb" : aurora ? "#caeaf2" : "#efe5ca";
-        ctx.font = "20px 'Noto Serif SC', 'Microsoft YaHei', serif";
-        ctx.fillText("扫码，重访这棵独一无二的树", width / 2, boxTop + 226);
-      } else {
-        const seedTop = Math.max(1560, serialY + 44);
-        ctx.strokeStyle = frameColor; ctx.globalAlpha = 0.4; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(245, seedTop); ctx.lineTo(835, seedTop); ctx.stroke(); ctx.globalAlpha = 1;
-        ctx.fillStyle = frameColor; ctx.font = coded ? "17px 'Courier New', monospace" : "16px Georgia, serif";
-        ctx.fillText("LOCAL KEEPSAKE  ·  128-BIT SEED", width / 2, seedTop + 36);
-        ctx.fillStyle = coded ? "#b8ffd0" : aurora ? "#c3efff" : "#f3e8cc";
-        ctx.font = "20px 'Courier New', monospace";
-        ctx.fillText(seed.toUpperCase(), width / 2, seedTop + 76);
-        ctx.fillStyle = coded ? "#c0e7cb" : aurora ? "#caeaf2" : "#efe5ca";
-        ctx.font = "20px 'Noto Serif SC', 'Microsoft YaHei', serif";
-        ctx.fillText("当前为私人预览；收藏种子即可恢复同一棵树", width / 2, seedTop + 118);
-      }
-      ctx.textAlign = "center";
-      ctx.fillStyle = coded ? "#8ab89b" : aurora ? "#8db7ca" : "#c6b78f";
-      ctx.font = "20px Georgia, serif";
-      ctx.fillText("A small light, shared across Bologna.", width / 2, 1808, width - 160);
-      ctx.textAlign = "left";
-      return exportProfile;
+
+    function drawQr(text) {
+      renderQr(text);
     }
+
     function shareUrlFor(seed) {
       const configuredOrigin = document.querySelector('meta[name="creative-lab-share-origin"]').content.trim();
       if (!configuredOrigin) return null;
       let canonical;
-      try { canonical = new URL(configuredOrigin); }
-      catch {
-        setStatus("正式分享域名配置无效，分享链接与二维码已关闭。");
-        return null;
-      }
-      if (canonical.protocol !== "https:" || canonical.pathname !== "/" || canonical.search || canonical.hash || canonical.username || canonical.password) {
-        setStatus("正式分享域名必须是 HTTPS 根域名，分享链接与二维码已关闭。");
-        return null;
-      }
-      if (canonical.hostname.replace(/\.$/, "").endsWith(".invalid")) return null;
+      try { canonical = new URL(configuredOrigin); } catch { return null; }
+      if (canonical.protocol !== "https:" || canonical.pathname !== "/" || canonical.search || canonical.hash || canonical.username || canonical.password || canonical.hostname.replace(/\.$/, "").endsWith(".invalid")) return null;
       const url = new URL(location.href);
       if (url.origin !== canonical.origin) return null;
       url.search = "";
       url.hash = "";
-      url.searchParams.set("s", seed);
-      if (currentTheme) url.hash = "t=" + currentTheme;
-      return url.toString();
+      return setTreeParams(url, seed).toString();
     }
+
     function paintQrOnCard(ctx, matrix, left, top, side) {
       ctx.fillStyle = "#f8f2e4";
-      ctx.beginPath(); ctx.roundRect(left - 10, top - 10, side + 20, side + 20, 15); ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(left - 10, top - 10, side + 20, side + 20, 15);
+      ctx.fill();
       paintQrModules(ctx, matrix, left, top, side);
     }
+
     function paintQrModules(ctx, matrix, left, top, side) {
       const quiet = 4;
       const modules = matrix.length + quiet * 2;
@@ -1139,6 +1898,164 @@
         if (matrix[y][x]) ctx.fillRect(startX + x * cell, startY + y * cell, cell, cell);
       }
     }
+
+    /* -------------------- 1080x1920 High-Res Collection Card PNG -------------------- */
+    function drawCollectionCard(seed) {
+      const exportProfile = themedProfile(seed);
+      const exportParticles = buildParticles(seed, exportProfile, 9200);
+      const ctx = printCtx;
+      const width = printCanvas.width;
+      const height = printCanvas.height;
+      const { bg, deep, accent, light } = exportProfile.palette;
+      const frameColor = accent;
+
+      const background = ctx.createLinearGradient(0, 0, width * 0.35, height);
+      background.addColorStop(0, bg);
+      background.addColorStop(0.54, deep);
+      background.addColorStop(1, "#090c0e");
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, width, height);
+
+      const glow = ctx.createRadialGradient(width * 0.5, 840, 20, width * 0.5, 840, 720);
+      glow.addColorStop(0, accent + "36");
+      glow.addColorStop(1, "transparent");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 120, width, 1320);
+
+      // Elegant double border frame
+      ctx.save();
+      ctx.strokeStyle = frameColor;
+      ctx.globalAlpha = 0.42;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(32, 32, width - 64, height - 64, 26);
+      ctx.stroke();
+      ctx.globalAlpha = 0.22;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(46, 46, width - 92, height - 92, 18);
+      ctx.stroke();
+      ctx.restore();
+
+      // Render upgraded 3D volumetric tree onto card
+      ctx.save();
+      ctx.translate(0, 445);
+      drawParticles(ctx, exportParticles, width, 920, exportProfile, 0, rotation, 0.13, 0, true, false);
+      ctx.restore();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = light;
+      ctx.font = "500 25px Georgia, serif";
+      ctx.fillText("BOLOGNA STUDENTS  ·  CHRISTMAS 2026", width / 2, 102);
+
+      ctx.fillStyle = "#d4c398";
+      ctx.font = "italic 30px Georgia, serif";
+      ctx.fillText("A Little Magic Between the Two Towers", width / 2, 162);
+
+      ctx.fillStyle = "#f6e8c4";
+      let nameSize = 72;
+      ctx.font = `500 ${nameSize}px Georgia, serif`;
+      const maxNameWidth = width - 120;
+      while (ctx.measureText(exportProfile.name).width > maxNameWidth && nameSize > 38) {
+        nameSize -= 2;
+        ctx.font = `500 ${nameSize}px Georgia, serif`;
+      }
+      ctx.fillText(exportProfile.name, width / 2, 278, maxNameWidth);
+
+      ctx.fillStyle = "#d6c9ab";
+      ctx.font = "28px 'Noto Serif SC', 'Microsoft YaHei', serif";
+      ctx.fillText("一棵只属于此刻的冬日圣诞树", width / 2, 334);
+
+      ctx.fillStyle = frameColor;
+      ctx.font = "17px Georgia, serif";
+      ctx.fillText("A ONE-OF-A-KIND WINTER KEEPSAKE", width / 2, 380);
+
+      // Blessing text wrapping
+      ctx.fillStyle = light;
+      const blessingWords = exportProfile.blessing.split(/\s+/);
+      let blessingSize = 35;
+      let blessingLines = [];
+      do {
+        ctx.font = `italic ${blessingSize}px Georgia, serif`;
+        blessingLines = [];
+        let line = "";
+        for (const word of blessingWords) {
+          const candidate = line ? line + " " + word : word;
+          if (line && ctx.measureText(candidate).width > width - 150) {
+            blessingLines.push(line);
+            line = word;
+          } else {
+            line = candidate;
+          }
+        }
+        if (line) blessingLines.push(line);
+        if (blessingLines.length <= 2 || blessingSize <= 24) break;
+        blessingSize -= 2;
+      } while (blessingSize >= 24);
+
+      const blessingLineHeight = Math.round(blessingSize * 1.28);
+      const blessingTop = 1435 - ((blessingLines.length - 1) * blessingLineHeight) / 2;
+      blessingLines.forEach((line, index) => {
+        ctx.fillText(line, width / 2, blessingTop + index * blessingLineHeight, width - 150);
+      });
+
+      ctx.fillStyle = "#d8c99f";
+      ctx.font = "25px 'Courier New', monospace";
+      const serialY = blessingTop + blessingLines.length * blessingLineHeight + 14;
+      ctx.fillText(exportProfile.serial, width / 2, serialY, width - 150);
+
+      const link = shareUrlFor(seed);
+      const qr = link ? makeQrMatrix(link) : null;
+      if (qr) {
+        const boxTop = Math.max(1540, serialY + 28);
+        ctx.fillStyle = "rgba(15, 20, 18, 0.85)";
+        ctx.beginPath();
+        ctx.roundRect(365, boxTop, 350, 248, 22);
+        ctx.fill();
+        ctx.strokeStyle = frameColor;
+        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = 0.6;
+        ctx.beginPath();
+        ctx.roundRect(365, boxTop, 350, 248, 22);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = frameColor;
+        ctx.font = "17px Georgia, serif";
+        ctx.fillText("A LINK BACK TO YOUR TREE", width / 2, boxTop + 28);
+        paintQrOnCard(ctx, qr, 462, boxTop + 44, 156);
+        ctx.fillStyle = "#efe5ca";
+        ctx.font = "20px 'Noto Serif SC', 'Microsoft YaHei', serif";
+        ctx.fillText("扫码，重访这棵独一无二的树", width / 2, boxTop + 228);
+      } else {
+        const seedTop = Math.max(1560, serialY + 42);
+        ctx.strokeStyle = frameColor;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(245, seedTop);
+        ctx.lineTo(835, seedTop);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = frameColor;
+        ctx.font = "16px Georgia, serif";
+        ctx.fillText("LOCAL KEEPSAKE  ·  128-BIT SEED", width / 2, seedTop + 36);
+        ctx.fillStyle = "#f3e8cc";
+        ctx.font = "20px 'Courier New', monospace";
+        ctx.fillText(seed.toUpperCase(), width / 2, seedTop + 76);
+        ctx.fillStyle = "#efe5ca";
+        ctx.font = "20px 'Noto Serif SC', 'Microsoft YaHei', serif";
+        ctx.fillText("收藏种子即可在任何设备恢复同一棵树", width / 2, seedTop + 118);
+      }
+
+      ctx.fillStyle = "#c6b78f";
+      ctx.font = "20px Georgia, serif";
+      ctx.fillText("A small light, shared across Bologna.", width / 2, 1815, width - 160);
+      ctx.textAlign = "left";
+      return exportProfile;
+    }
+
     let cardPreviewUrl = "";
     function exportCard() {
       const button = document.querySelector("#exportCard");
@@ -1148,7 +2065,10 @@
         drawCollectionCard(seed);
         printCanvas.toBlob(blob => {
           button.disabled = false;
-          if (!blob) { setStatus("收藏卡生成失败，请重试。"); return; }
+          if (!blob) {
+            setStatus("收藏卡生成失败，请重试。");
+            return;
+          }
           const previousUrl = cardPreviewUrl;
           cardPreviewUrl = URL.createObjectURL(blob);
           const link = document.querySelector("#card-download");
@@ -1159,94 +2079,54 @@
           if (previousUrl) URL.revokeObjectURL(previousUrl);
           setStatus("1080×1920 收藏卡已生成，可以下载或长按保存。");
         }, "image/png");
-      } catch (error) {
+      } catch {
         button.disabled = false;
-        setStatus(error && error.message === "secure_random_unavailable" ? "此浏览器无法安全生成专属种子。" : "收藏卡生成失败，请稍后重试。");
+        setStatus("收藏卡生成失败，请稍后重试。");
       }
     }
-    function triggerBurstAt(x, y) {
-      const random = currentTree.random;
-      burst = [];
-      for (let i = 0; i < 92; i++) {
-        const angle = random() * Math.PI * 2;
-        const speed = 0.8 + random() * 4.4;
-        burst.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, size: 1 + random() * 2.5, color: i % 4 === 0 ? currentTree.palette.light : currentTree.palette.accent });
-      }
-      setStatus("一小束星火，替这棵树点亮了冬夜。");
-      if (reducedMotion) draw();
-    }
-    treeCanvas.addEventListener("pointerdown", event => {
-      dragging = true;
-      moved = false;
-      dragOrigin = { x: event.clientX, y: event.clientY };
-      lastPointer = { x: event.clientX, y: event.clientY };
-      pointer = lastPointer;
-      treeCanvas.setPointerCapture(event.pointerId);
-    });
-    treeCanvas.addEventListener("pointermove", event => {
-      if (!dragging || !lastPointer) return;
-      if (!moved && Math.hypot(event.clientX - dragOrigin.x, event.clientY - dragOrigin.y) < 6) return;
-      moved = true;
-      const deltaX = event.clientX - lastPointer.x;
-      rotation += deltaX * 0.009;
-      lastPointer = { x: event.clientX, y: event.clientY };
-      pointer = lastPointer;
-      if (reducedMotion) draw();
-    });
-    treeCanvas.addEventListener("pointerup", event => {
-      dragging = false; lastPointer = null;
-      try { treeCanvas.releasePointerCapture(event.pointerId); } catch {}
-    });
-    treeCanvas.addEventListener("pointercancel", () => { dragging = false; lastPointer = null; });
-    treeCanvas.addEventListener("click", event => {
-      if (moved) return;
-      const rect = treeCanvas.getBoundingClientRect();
-      triggerBurstAt((event.clientX - rect.left) * logicalWidth / rect.width, (event.clientY - rect.top) * logicalHeight / rect.height);
-    });
-    document.querySelector("#qrZoom").addEventListener("click", event => {
-      const button = event.currentTarget;
-      button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true"));
-    });
-    for (const [id, theme] of [["pirateTheme", "pirate"], ["standardTheme", ""]]) {
-      document.querySelector("#" + id).addEventListener("click", () => {
-        currentTheme = theme;
-        newTree(currentSeed, { updateAddress: true });
-        setStatus(theme ? "已切换至海贼王节日配色。" : "已恢复原圣诞树。");
-      });
-    }
-    document.querySelector("#resetView").addEventListener("click", () => { rotation = 0; frame = 0; draw(); });
-    document.querySelector("#surprise").addEventListener("click", () => triggerBurstAt(logicalWidth * 0.5, logicalHeight * 0.42));
-    document.querySelector("#newTree").addEventListener("click", () => {
-      try { newTree(seedHex(), { updateAddress: true }); document.querySelector("#saveTree").textContent = "收藏这棵树"; setStatus("新树已生成。此前收藏的树保持不变。"); }
-      catch { setStatus("当前浏览器无法安全生成新的随机种子。"); }
-    });
-    document.querySelector("#saveTree").addEventListener("click", saveTree);
-    document.querySelector("#restoreTree").addEventListener("click", restoreTree);
-    document.querySelector("#shareTree").addEventListener("click", copyShareLink);
-    document.querySelector("#exportCard").addEventListener("click", exportCard);
-    window.addEventListener("resize", resize);
-    document.addEventListener("visibilitychange", startAnimation);
 
     function initialize() {
       resize();
-      const requested = new URL(location.href).searchParams.get("s");
+      const params = new URL(location.href).searchParams;
+      const requested = params.get("s");
       let seed = validSeed(requested) ? requested.toLowerCase() : "";
+      let fromSaved = false;
       if (!seed) {
-        try { const saved = localStorage.getItem(storageKey); if (validSeed(saved)) seed = saved; } catch {}
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (validSeed(saved)) { seed = saved; fromSaved = true; }
+        } catch {}
       }
       if (!seed) {
-        try { seed = seedHex(); } catch { setStatus("此浏览器不支持安全随机数生成，无法创建专属树。"); return; }
+        try {
+          seed = seedHex();
+        } catch {
+          setStatus("此浏览器不支持安全随机数生成，无法创建专属树。");
+          return;
+        }
       }
       const theme = new URLSearchParams(location.hash.slice(1)).get("t") || new URL(location.href).searchParams.get("t");
       currentTheme = theme === "pirate" ? "pirate" : "";
+      styleOverride = decodeStyle(params.get("v"));
+      if (fromSaved && !theme && !params.has("v")) {
+        try {
+          currentTheme = localStorage.getItem(storageKey + ".theme") === "pirate" ? "pirate" : "";
+          styleOverride = decodeStyle(localStorage.getItem(storageKey + ".style"));
+        } catch {}
+      }
       newTree(seed);
-      try { document.querySelector("#restoreTree").disabled = !validSeed(localStorage.getItem(storageKey)); } catch { document.querySelector("#restoreTree").disabled = true; }
+      try {
+        document.querySelector("#restoreTree").disabled = !validSeed(localStorage.getItem(storageKey));
+      } catch {
+        document.querySelector("#restoreTree").disabled = true;
+      }
       if (!shareUrl()) {
         document.querySelector("#shareTree").textContent = "复制树种子";
         document.querySelector("#localNotice").textContent = "分享链接和二维码仅在登记的正式 HTTPS 域名启用。当前预览仍可收藏、导出或复制树种子。";
       }
       startAnimation();
     }
+
     initialize();
   </script>
   <script defer src="/assets/js/christmas-bgm.js"></script>

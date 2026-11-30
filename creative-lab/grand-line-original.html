@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>草帽一伙的圣诞树</title>
+<style>
+  /* 全局基础样式与夜空背景 */
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, #060b20 0%, #02040d 55%, #000000 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+  }
+
+  canvas#c {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+  }
+
+  /* =========================================================
+     1. 海贼王入场互动弹窗（你喜欢海贼王吗？）
+     ========================================================= */
+  #entry-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 42%, rgba(8, 15, 42, 0.62) 0%, rgba(1, 3, 12, 0.86) 100%);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0.85s ease;
+  }
+
+  #entry-overlay.hidden-out {
+    opacity: 0;
+    transform: scale(1.08);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .pirate-card {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 22px;
+    padding: 30px 26px 28px;
+    text-align: center;
+    background: linear-gradient(155deg, rgba(13, 24, 58, 0.92) 0%, rgba(6, 11, 29, 0.96) 100%);
+    border: 1.5px solid #ffd36b;
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.78),
+      0 0 38px rgba(255, 196, 64, 0.24),
+      inset 0 1px 0 rgba(255, 244, 200, 0.32);
+    animation: cardEntrance 0.75s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+
+  @keyframes cardEntrance {
+    0% { opacity: 0; transform: translateY(22px) scale(0.94); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .top-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #ffd97d;
+    background: rgba(255, 211, 107, 0.12);
+    border: 1px solid rgba(255, 211, 107, 0.38);
+    margin-bottom: 16px;
+    text-shadow: 0 0 10px rgba(255, 211, 107, 0.45);
+  }
+
+  /* 悬浮草帽 SVG 徽章 */
+  .hat-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 2px auto 12px;
+    animation: floatHat 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 10px 18px rgba(255, 184, 48, 0.38));
+  }
+
+  @keyframes floatHat {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-8px) rotate(2.5deg); }
+  }
+
+  .card-title {
+    margin: 4px 0 10px;
+    font-size: clamp(24px, 5vw, 29px);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    background: linear-gradient(180deg, #fff9e6 0%, #ffd46e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 2px 18px rgba(255, 200, 75, 0.25);
+  }
+
+  .card-subtitle {
+    margin: 0 auto 22px;
+    font-size: 14.5px;
+    line-height: 1.68;
+    color: rgba(235, 241, 255, 0.86);
+    max-width: 370px;
+  }
+
+  .quote-bubble {
+    min-height: 24px;
+    margin: -8px 0 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffcf6e;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .quote-bubble.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .btn-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+
+  #btn-yes {
+    width: 100%;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #3a1c00;
+    background: linear-gradient(135deg, #ffe48f 0%, #ffbe42 52%, #ff981a 100%);
+    box-shadow:
+      0 8px 24px rgba(255, 166, 32, 0.45),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.24s ease,
+                filter 0.24s ease;
+    z-index: 2;
+  }
+
+  #btn-yes:hover {
+    filter: brightness(1.06);
+    box-shadow:
+      0 12px 32px rgba(255, 178, 44, 0.68),
+      0 0 22px rgba(255, 224, 130, 0.55),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  #btn-yes:active {
+    transform: scale(0.97) !important;
+  }
+
+  #btn-no {
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: rgba(210, 220, 245, 0.78);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    cursor: pointer;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                background 0.2s ease,
+                color 0.2s ease;
+    z-index: 3;
+  }
+
+  #btn-no:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+
+  /* =========================================================
+     2. 右下角音乐控制与阶段状态指示器
+     ========================================================= */
+  #music-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 40;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 211, 107, 0.65);
+    background: rgba(10, 18, 44, 0.72);
+    color: #ffd97d;
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 16px rgba(255, 200, 75, 0.25);
+    backdrop-filter: blur(6px);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.3s ease;
+  }
+
+  #music-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 22px rgba(255, 211, 107, 0.5);
+  }
+
+  #music-btn.playing {
+    animation: pulseMusic 1.8s ease-in-out infinite;
+  }
+
+  @keyframes pulseMusic {
+    0%, 100% { box-shadow: 0 0 12px rgba(255, 211, 107, 0.35), 0 0 0 0 rgba(255, 211, 107, 0.35); }
+    50% { box-shadow: 0 0 22px rgba(255, 211, 107, 0.75), 0 0 0 8px rgba(255, 211, 107, 0); }
+  }
+
+  /* 底部极简提示角标 */
+  #hud-caption {
+    position: fixed;
+    left: 20px;
+    bottom: 22px;
+    z-index: 30;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: rgba(255, 224, 148, 0.62);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  #hud-caption.active {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+  <!-- 全屏粒子与星空画布 -->
+  <canvas id="c"></canvas>
+
+  <!-- 海贼王互动入场弹窗 -->
+  <div id="entry-overlay">
+    <div class="pirate-card">
+      <div class="top-badge">GRAND LINE · MERRY CHRISTMAS</div>
+
+      <!-- 自定义草帽 SVG 徽章（带经典红丝带与草编纹理） -->
+      <div class="hat-wrap" aria-hidden="true">
+        <svg width="116" height="74" viewBox="0 0 140 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="strawCrown" x1="35" y1="12" x2="105" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFF0A8"/>
+              <stop offset="48%" stop-color="#F7C443"/>
+              <stop offset="100%" stop-color="#D48B17"/>
+            </linearGradient>
+            <linearGradient id="strawBrim" x1="10" y1="52" x2="130" y2="68" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E6A324"/>
+              <stop offset="50%" stop-color="#FFE07D"/>
+              <stop offset="100%" stop-color="#C97E12"/>
+            </linearGradient>
+            <linearGradient id="redRibbon" x1="36" y1="42" x2="104" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#B81414"/>
+              <stop offset="50%" stop-color="#F02E2E"/>
+              <stop offset="100%" stop-color="#9E0E0E"/>
+            </linearGradient>
+          </defs>
+          <!-- 帽檐阴影 -->
+          <ellipse cx="70" cy="63" rx="60" ry="15" fill="rgba(0,0,0,0.38)"/>
+          <!-- 帽檐主体 -->
+          <ellipse cx="70" cy="58" rx="61" ry="15.5" fill="url(#strawBrim)" stroke="#FFF2B8" stroke-width="1.3"/>
+          <ellipse cx="70" cy="57.5" rx="53" ry="11.5" stroke="#B87314" stroke-width="0.9" stroke-dasharray="4 3" opacity="0.65"/>
+          <!-- 帽冠穹顶 -->
+          <path d="M35 55 C35 24, 48 13, 70 13 C92 13, 105 24, 105 55 Z" fill="url(#strawCrown)" stroke="#FFEFA6" stroke-width="1.2"/>
+          <!-- 草帽编织高光弧线 -->
+          <path d="M44 33 Q70 26 96 33" stroke="#FFF6C7" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+          <path d="M49 23 Q70 18 91 23" stroke="#FFF6C7" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+          <!-- 标志性红丝带 -->
+          <path d="M35.2 46.5 Q70 53.5 104.8 46.5 L105 54.5 Q70 61.5 35 54.5 Z" fill="url(#redRibbon)"/>
+          <path d="M36 47.5 Q70 54.2 104 47.5" stroke="#FF7A7A" stroke-width="0.9" opacity="0.7"/>
+        </svg>
+      </div>
+
+      <h1 class="card-title">你喜欢海贼王吗？</h1>
+      <p class="card-subtitle">
+        草帽一伙已经在伟大航路的星空下点亮了圣诞树，就差你上船一起看这场烟花大合照了！
+      </p>
+
+      <!-- 船员调侃语录提示区 -->
+      <div id="quote-bubble" class="quote-bubble"></div>
+
+      <div class="btn-group">
+        <button id="btn-yes" type="button">🏴‍☠️ 当然，我喜欢海贼王</button>
+        <button id="btn-no" type="button">再想想看...</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 左下角氛围文字 -->
+  <div id="hud-caption">STRAW HAT PIRATES · MERRY CHRISTMAS</div>
+
+  <!-- 右下角音乐开关 -->
+  <button id="music-btn" type="button" title="切换圣诞音乐" aria-label="切换圣诞音乐">♪</button>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. 互动入场卡片逻辑（“当然，我喜欢海贼王” / “再想想看...”）
+     ========================================================= */
+  const overlay = document.getElementById('entry-overlay');
+  const btnYes = document.getElementById('btn-yes');
+  const btnNo = document.getElementById('btn-no');
+  const quoteBubble = document.getElementById('quote-bubble');
+  const musicBtn = document.getElementById('music-btn');
+  const hudCaption = document.getElementById('hud-caption');
+
+  const crewQuotes = [
+    '“不准犹豫！伙伴们都在船上等你呢！”',
+    '“山治已经把圣诞大餐和橘子准备好了！”',
+    '“乔巴：就算你这么说我也不会放弃邀请你的！”',
+    '“路飞伸长手臂把那个选项弹飞啦～”',
+    '“只剩一个正确答案了，快上船吧！”'
+  ];
+
+  let noCount = 0;
+  let yesScale = 1;
+  let startedExperience = false;
+  let timelineStartMs = performance.now();
+
+  function dodgeNoButton() {
+    // 随机闪避偏移（保持在卡片可视范围内安全弹跳）
+    const maxOffsetX = Math.min(115, window.innerWidth * 0.24);
+    const maxOffsetY = 58;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 42 + Math.random() * 55;
+    const dx = Math.max(-maxOffsetX, Math.min(maxOffsetX, Math.cos(angle) * dist));
+    const dy = Math.max(-maxOffsetY, Math.min(maxOffsetY, Math.sin(angle) * dist * 0.65));
+    const rot = (Math.random() - 0.5) * 18;
+
+    btnNo.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+
+    // 轮播草帽团台词
+    const quote = crewQuotes[noCount % crewQuotes.length];
+    quoteBubble.textContent = quote;
+    quoteBubble.classList.add('visible');
+    noCount++;
+
+    // 逐渐放大“当然，我喜欢海贼王”按钮
+    yesScale = Math.min(1.22, yesScale + 0.045);
+    btnYes.style.transform = `scale(${yesScale.toFixed(3)})`;
+  }
+
+  btnNo.addEventListener('mouseenter', dodgeNoButton);
+  btnNo.addEventListener('click', (e) => {
+    e.preventDefault();
+    dodgeNoButton();
+  });
+  btnNo.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    dodgeNoButton();
+  }, { passive: false });
+
+  /* =========================================================
+     2. Web Audio API 圣诞八音盒旋律合成器（无外部音频依赖）
+     ========================================================= */
+  class FestiveSynth {
+    constructor() {
+      this.ctx = null;
+      this.isPlaying = false;
+      this.timer = null;
+      this.step = 0;
+      // 《We Wish You a Merry Christmas》+《Jingle Bells》轻快八音盒编排
+      this.melody = [
+        // We Wish You a Merry Christmas
+        [392.00, 0.34], [523.25, 0.34], [523.25, 0.17], [587.33, 0.17], [523.25, 0.17], [493.88, 0.17],
+        [440.00, 0.34], [440.00, 0.34], [440.00, 0.34], [587.33, 0.34], [587.33, 0.17], [659.25, 0.17],
+        [587.33, 0.17], [523.25, 0.17], [493.88, 0.34], [392.00, 0.34], [392.00, 0.34], [659.25, 0.34],
+        [659.25, 0.17], [698.46, 0.17], [659.25, 0.17], [587.33, 0.17], [523.25, 0.34], [440.00, 0.34],
+        [392.00, 0.17], [392.00, 0.17], [440.00, 0.34], [587.33, 0.34], [493.88, 0.34], [523.25, 0.68],
+        // Jingle Bells chorus
+        [659.25, 0.26], [659.25, 0.26], [659.25, 0.52],
+        [659.25, 0.26], [659.25, 0.26], [659.25, 0.52],
+        [659.25, 0.26], [783.99, 0.26], [523.25, 0.38], [587.33, 0.16], [659.25, 0.72],
+        [698.46, 0.26], [698.46, 0.26], [698.46, 0.38], [698.46, 0.16],
+        [698.46, 0.26], [659.25, 0.26], [659.25, 0.26], [659.25, 0.14], [659.25, 0.14],
+        [659.25, 0.26], [587.33, 0.26], [587.33, 0.26], [659.25, 0.26], [587.33, 0.52], [783.99, 0.52]
+      ];
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          this.ctx = new AudioCtx();
+        }
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+
+    playBell(freq, duration) {
+      if (!this.ctx || !this.isPlaying) return;
+      const now = this.ctx.currentTime;
+
+      // 主音（清脆八音盒正弦波）
+      const osc1 = this.ctx.createOscillator();
+      // 泛音（八度+五度闪烁铃音）
+      const osc2 = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, now);
+
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      const osc2Gain = this.ctx.createGain();
+      osc2Gain.gain.setValueAtTime(0.16, now);
+      osc2Gain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.85);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration * 1.45);
+
+      osc1.connect(gain);
+      osc2.connect(osc2Gain);
+      osc2Gain.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + duration * 1.5);
+      osc2.stop(now + duration * 1.5);
+    }
+
+    playChimeBurst() {
+      this.init();
+      if (!this.ctx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      notes.forEach((f, idx) => {
+        setTimeout(() => {
+          const prev = this.isPlaying;
+          this.isPlaying = true;
+          this.playBell(f, 0.55);
+          this.isPlaying = prev;
+        }, idx * 65);
+      });
+    }
+
+    start() {
+      this.init();
+      if (!this.ctx || this.isPlaying) return;
+      this.isPlaying = true;
+      musicBtn.classList.add('playing');
+      musicBtn.textContent = '♫';
+
+      const scheduleNext = () => {
+        if (!this.isPlaying) return;
+        const [freq, dur] = this.melody[this.step % this.melody.length];
+        this.playBell(freq, dur);
+        this.step++;
+        this.timer = setTimeout(scheduleNext, dur * 1000);
+      };
+      scheduleNext();
+    }
+
+    stop() {
+      this.isPlaying = false;
+      if (this.timer) {
+        clearTimeout(this.timer);
+        this.timer = null;
+      }
+      musicBtn.classList.remove('playing');
+      musicBtn.textContent = '♪';
+    }
+
+    toggle() {
+      if (this.isPlaying) {
+        this.stop();
+      } else {
+        this.start();
+      }
+    }
+  }
+
+  const synth = new FestiveSynth();
+
+  musicBtn.addEventListener('click', () => {
+    synth.toggle();
+  });
+
+  btnYes.addEventListener('click', () => {
+    if (startedExperience) return;
+    startedExperience = true;
+
+    // 1. 淡出并放大入场卡片
+    overlay.classList.add('hidden-out');
+    hudCaption.classList.add('active');
+
+    // 2. 启动节日音乐与入场和弦音效
+    synth.playChimeBurst();
+    setTimeout(() => synth.start(), 320);
+
+    // 3. 从 t = 0 重新启动 19 秒完整粒子动画周期，并在树周围释放开场礼花
+    timelineStartMs = performance.now();
+    spawnFirework(W * 0.28, H * 0.28, '#ffd466');
+    spawnFirework(W * 0.72, H * 0.26, '#ff6b6b');
+    spawnFirework(W * 0.50, H * 0.18, '#6be4ff');
+  });
+
+  /* =========================================================
+     3. Canvas 初始化与响应式尺寸适配
+     ========================================================= */
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let W = 0;
+  let H = 0;
+  let DPR = 1;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* =========================================================
+     4. 数学与缓动工具函数
+     ========================================================= */
+  const TAU = Math.PI * 2;
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const easeInOutCubic = (t) => {
+    t = clamp(t, 0, 1);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+
+  /* =========================================================
+     5. 离屏矢量图采样器：将草帽十人众徽章、海贼旗、路飞线稿转为彩色粒子点云
+     ========================================================= */
+  function sampleDrawing(size, drawFn, step = 2, maxPts = 1200) {
+    const off = document.createElement('canvas');
+    off.width = size;
+    off.height = size;
+    const octx = off.getContext('2d');
+    octx.clearRect(0, 0, size, size);
+    drawFn(octx, size);
+
+    const img = octx.getImageData(0, 0, size, size).data;
+    const raw = [];
+    for (let y = 0; y < size; y += step) {
+      for (let x = 0; x < size; x += step) {
+        const idx = (y * size + x) * 4;
+        const a = img[idx + 3];
+        if (a > 75) {
+          raw.push({
+            nx: (x - size * 0.5) / (size * 0.5),
+            ny: (y - size * 0.5) / (size * 0.5),
+            r: img[idx],
+            g: img[idx + 1],
+            b: img[idx + 2],
+            size: 1.35 + Math.random() * 0.85
+          });
+        }
+      }
+    }
+
+    // 若点过多则均匀抽样以维持高帧率
+    if (raw.length > maxPts) {
+      const sampled = [];
+      const stride = raw.length / maxPts;
+      for (let i = 0; i < maxPts; i++) {
+        sampled.push(raw[Math.floor(i * stride)]);
+      }
+      return sampled;
+    }
+    return raw;
+  }
+
+  /* ---------------------------------------------------------
+     5.1 草帽十人众专属标志（10个）
+     --------------------------------------------------------- */
+  const crewSpecs = [
+    {
+      name: 'Luffy',
+      draw(g, s) {
+        // 路飞的草帽（金黄帽身 + 鲜红丝带）
+        g.save();
+        g.translate(s * 0.5, s * 0.54);
+        g.fillStyle = '#ffd54f';
+        g.beginPath();
+        g.ellipse(0, 8, s * 0.42, s * 0.13, 0, 0, TAU);
+        g.fill();
+        g.beginPath();
+        g.arc(0, 4, s * 0.24, Math.PI, 0);
+        g.fill();
+        g.fillStyle = '#ff2a2a';
+        g.fillRect(-s * 0.23, -3, s * 0.46, s * 0.085);
+        g.restore();
+      }
+    },
+    {
+      name: 'Zoro',
+      draw(g, s) {
+        // 索隆三刀流（白·绿·红三把交错武士刀）
+        const angles = [-0.62, 0, 0.62];
+        const hiltColors = ['#ffffff', '#2ee872', '#ff3b4e'];
+        angles.forEach((ang, i) => {
+          g.save();
+          g.translate(s * 0.5, s * 0.5);
+          g.rotate(ang);
+          g.strokeStyle = '#e8f5ff';
+          g.lineWidth = 4.2;
+          g.beginPath();
+          g.moveTo(0, -s * 0.38);
+          g.lineTo(0, s * 0.18);
+          g.stroke();
+          // 刀锷
+          g.fillStyle = '#ffd54f';
+          g.fillRect(-7, s * 0.16, 14, 4);
+          // 刀柄
+          g.strokeStyle = hiltColors[i];
+          g.lineWidth = 5.5;
+          g.beginPath();
+          g.moveTo(0, s * 0.2);
+          g.lineTo(0, s * 0.39);
+          g.stroke();
+          g.restore();
+        });
+      }
+    },
+    {
+      name: 'Nami',
+      draw(g, s) {
+        // 娜美的橘子（橙色果实 + 翠绿叶片）
+        g.save();
+        g.translate(s * 0.5, s * 0.54);
+        g.fillStyle = '#ff8c1a';
+        g.beginPath();
+        g.arc(0, 4, s * 0.28, 0, TAU);
+        g.fill();
+        g.fillStyle = '#ffe082';
+        g.beginPath();
+        g.arc(-9, -4, s * 0.06, 0, TAU);
+        g.fill();
+        // 绿叶
+        g.fillStyle = '#38e86b';
+        g.beginPath();
+        g.ellipse(10, -s * 0.26, s * 0.14, s * 0.065, -0.45, 0, TAU);
+        g.fill();
+        g.strokeStyle = '#795548';
+        g.lineWidth = 3.5;
+        g.beginPath();
+        g.moveTo(0, -s * 0.21);
+        g.lineTo(2, -s * 0.33);
+        g.stroke();
+        g.restore();
+      }
+    },
+    {
+      name: 'Usopp',
+      draw(g, s) {
+        // 乌索普弹弓（木色Y型叉 + 红色皮筋）
+        g.save();
+        g.translate(s * 0.5, s * 0.5);
+        g.strokeStyle = '#d48b3b';
+        g.lineWidth = 7;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(0, s * 0.38);
+        g.lineTo(0, s * 0.04);
+        g.quadraticCurveTo(-s * 0.24, -s * 0.05, -s * 0.24, -s * 0.32);
+        g.moveTo(0, s * 0.04);
+        g.quadraticCurveTo(s * 0.24, -s * 0.05, s * 0.24, -s * 0.32);
+        g.stroke();
+        // 红色皮筋
+        g.strokeStyle = '#ff384c';
+        g.lineWidth = 3.5;
+        g.beginPath();
+        g.moveTo(-s * 0.24, -s * 0.3);
+        g.lineTo(0, -s * 0.16);
+        g.lineTo(s * 0.24, -s * 0.3);
+        g.stroke();
+        g.restore();
+      }
+    },
+    {
+      name: 'Sanji',
+      draw(g, s) {
+        // 山治卷卷眉 + 香烟
+        g.save();
+        g.translate(s * 0.5, s * 0.5);
+        g.strokeStyle = '#ffe066';
+        g.lineWidth = 5;
+        g.lineCap = 'round';
+        g.beginPath();
+        for (let a = 0; a < Math.PI * 3.4; a += 0.15) {
+          const r = 3 + a * 2.1;
+          const x = -6 + Math.cos(a) * r;
+          const y = -8 + Math.sin(a) * r;
+          if (a === 0) g.moveTo(x, y);
+          else g.lineTo(x, y);
+        }
+        g.stroke();
+        // 香烟
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 5;
+        g.beginPath();
+        g.moveTo(-s * 0.22, s * 0.26);
+        g.lineTo(s * 0.16, s * 0.2);
+        g.stroke();
+        g.strokeStyle = '#ff5722';
+        g.beginPath();
+        g.moveTo(s * 0.16, s * 0.2);
+        g.lineTo(s * 0.24, s * 0.185);
+        g.stroke();
+        g.restore();
+      }
+    },
+    {
+      name: 'Chopper',
+      draw(g, s) {
+        // 乔巴粉色礼帽 + 白色十字
+        g.save();
+        g.translate(s * 0.5, s * 0.54);
+        g.fillStyle = '#ff7eb9';
+        g.beginPath();
+        g.ellipse(0, 12, s * 0.4, s * 0.12, 0, 0, TAU);
+        g.fill();
+        g.fillRect(-s * 0.23, -s * 0.28, s * 0.46, s * 0.4);
+        // 白色十字
+        g.fillStyle = '#ffffff';
+        g.fillRect(-4, -s * 0.21, 8, s * 0.25);
+        g.fillRect(-s * 0.125, -s * 0.11, s * 0.25, 8);
+        g.restore();
+      }
+    },
+    {
+      name: 'Robin',
+      draw(g, s) {
+        // 罗宾紫色六瓣花
+        g.save();
+        g.translate(s * 0.5, s * 0.5);
+        for (let i = 0; i < 6; i++) {
+          g.save();
+          g.rotate((i * TAU) / 6);
+          g.fillStyle = i % 2 === 0 ? '#c96bff' : '#a844f5';
+          g.beginPath();
+          g.ellipse(0, -s * 0.2, s * 0.11, s * 0.18, 0, 0, TAU);
+          g.fill();
+          g.restore();
+        }
+        g.fillStyle = '#ffe082';
+        g.beginPath();
+        g.arc(0, 0, s * 0.09, 0, TAU);
+        g.fill();
+        g.restore();
+      }
+    },
+    {
+      name: 'Franky',
+      draw(g, s) {
+        // 弗兰奇青色五角星
+        g.save();
+        g.translate(s * 0.5, s * 0.5);
+        g.fillStyle = '#36f2ff';
+        g.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? s * 0.38 : s * 0.17;
+          const a = -Math.PI / 2 + (i * Math.PI) / 5;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (i === 0) g.moveTo(x, y);
+          else g.lineTo(x, y);
+        }
+        g.closePath();
+        g.fill();
+        g.restore();
+      }
+    },
+    {
+      name: 'Brook',
+      draw(g, s) {
+        // 布鲁克爆炸头骷髅
+        g.save();
+        g.translate(s * 0.5, s * 0.52);
+        // 爆炸头
+        g.fillStyle = '#7c8cff';
+        g.beginPath();
+        g.arc(0, -s * 0.1, s * 0.3, 0, TAU);
+        g.fill();
+        // 白色骷髅头骨
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.arc(0, s * 0.08, s * 0.19, 0, TAU);
+        g.fill();
+        g.fillRect(-s * 0.11, s * 0.2, s * 0.22, s * 0.12);
+        // 墨镜眼窝
+        g.fillStyle = '#090d24';
+        g.beginPath();
+        g.arc(-7, s * 0.07, 4.5, 0, TAU);
+        g.arc(7, s * 0.07, 4.5, 0, TAU);
+        g.fill();
+        g.restore();
+      }
+    },
+    {
+      name: 'Jinbe',
+      draw(g, s) {
+        // 甚平蓝色鲸鲨 + 海浪
+        g.save();
+        g.translate(s * 0.5, s * 0.5);
+        g.fillStyle = '#3898ff';
+        g.beginPath();
+        g.ellipse(-2, -4, s * 0.28, s * 0.16, -0.15, 0, TAU);
+        g.fill();
+        // 鱼尾与背鳍
+        g.beginPath();
+        g.moveTo(s * 0.22, -6);
+        g.lineTo(s * 0.38, -s * 0.2);
+        g.lineTo(s * 0.34, s * 0.08);
+        g.closePath();
+        g.fill();
+        g.beginPath();
+        g.moveTo(-4, -s * 0.18);
+        g.lineTo(4, -s * 0.33);
+        g.lineTo(10, -s * 0.16);
+        g.closePath();
+        g.fill();
+        // 海浪弧线
+        g.strokeStyle = '#8ce8ff';
+        g.lineWidth = 4;
+        g.beginPath();
+        g.arc(0, s * 0.24, s * 0.26, Math.PI * 1.15, Math.PI * 1.85);
+        g.stroke();
+        g.restore();
+      }
+    }
+  ];
+
+  const crewTemplates = crewSpecs.map((spec) =>
+    sampleDrawing(84, spec.draw, 2, 230)
+  );
+
+  /* ---------------------------------------------------------
+     5.2 树顶草帽海贼旗（Jolly Roger）粒子模板
+     --------------------------------------------------------- */
+  const jollyRogerTemplate = sampleDrawing(120, (g, s) => {
+    g.save();
+    g.translate(s * 0.5, s * 0.54);
+
+    // 背后交叉骨头
+    g.strokeStyle = '#fff8e7';
+    g.lineWidth = 6.5;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(-s * 0.34, -s * 0.24);
+    g.lineTo(s * 0.34, s * 0.32);
+    g.moveTo(s * 0.34, -s * 0.24);
+    g.lineTo(-s * 0.34, s * 0.32);
+    g.stroke();
+
+    // 骨头两端关节圆点
+    const ends = [
+      [-s * 0.35, -s * 0.25], [s * 0.35, s * 0.33],
+      [s * 0.35, -s * 0.25], [-s * 0.35, s * 0.33]
+    ];
+    g.fillStyle = '#fff8e7';
+    ends.forEach(([x, y]) => {
+      g.beginPath();
+      g.arc(x - 2, y - 2, 4.2, 0, TAU);
+      g.arc(x + 2, y + 2, 4.2, 0, TAU);
+      g.fill();
+    });
+
+    // 骷髅主头骨
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.arc(0, 4, s * 0.21, 0, TAU);
+    g.fill();
+    g.fillRect(-s * 0.12, 16, s * 0.24, s * 0.13);
+
+    // 眼窝与鼻孔（清空形成空洞）
+    g.globalCompositeOperation = 'destination-out';
+    g.beginPath();
+    g.arc(-8, 4, 5.2, 0, TAU);
+    g.arc(8, 4, 5.2, 0, TAU);
+    g.arc(0, 13, 2.6, 0, TAU);
+    g.fill();
+    g.globalCompositeOperation = 'source-over';
+
+    // 骷髅戴着的路飞草帽
+    g.fillStyle = '#ffd54f';
+    g.beginPath();
+    g.ellipse(0, -11, s * 0.38, s * 0.095, 0, 0, TAU);
+    g.fill();
+    g.beginPath();
+    g.arc(0, -13, s * 0.21, Math.PI, 0);
+    g.fill();
+    // 红丝带
+    g.fillStyle = '#ff2a2a';
+    g.fillRect(-s * 0.2, -18, s * 0.4, 5.5);
+
+    g.restore();
+  }, 2, 540);
+
+  /* ---------------------------------------------------------
+     5.3 第三阶段（10.0s - 19.0s）路飞笑容与草帽团纪念线稿模板
+     --------------------------------------------------------- */
+  const tributeTemplate = sampleDrawing(320, (g, s) => {
+    g.save();
+    g.translate(s * 0.5, s * 0.47);
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+
+    // 外圈双层星光荣誉环
+    g.strokeStyle = 'rgba(255, 218, 115, 0.72)';
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.arc(0, 4, s * 0.43, 0, TAU);
+    g.stroke();
+
+    g.strokeStyle = 'rgba(255, 240, 190, 0.45)';
+    g.lineWidth = 1.6;
+    g.setLineDash([6, 8]);
+    g.beginPath();
+    g.arc(0, 4, s * 0.46, 0, TAU);
+    g.stroke();
+    g.setLineDash([]);
+
+    // 路飞草帽帽檐（倾斜潇洒角度）
+    g.save();
+    g.rotate(-0.08);
+    g.strokeStyle = '#ffd966';
+    g.lineWidth = 5;
+    g.beginPath();
+    g.ellipse(0, -34, 96, 22, 0, 0, TAU);
+    g.stroke();
+
+    // 草帽帽冠
+    g.beginPath();
+    g.arc(0, -38, 54, Math.PI * 1.04, -Math.PI * 0.04);
+    g.stroke();
+
+    // 红色帽带
+    g.strokeStyle = '#ff3b3b';
+    g.lineWidth = 5.5;
+    g.beginPath();
+    g.arc(0, -38, 52, Math.PI * 1.08, Math.PI * 1.92);
+    g.stroke();
+    g.restore();
+
+    // 路飞蓬松黑发刘海线稿
+    g.strokeStyle = '#fff5d6';
+    g.lineWidth = 3.6;
+    g.beginPath();
+    g.moveTo(-48, -18);
+    g.lineTo(-56, 2);
+    g.lineTo(-42, -4);
+    g.lineTo(-36, 14);
+    g.lineTo(-22, -4);
+    g.lineTo(-10, 12);
+    g.lineTo(2, -6);
+    g.lineTo(15, 13);
+    g.lineTo(26, -3);
+    g.lineTo(39, 12);
+    g.lineTo(46, -6);
+    g.lineTo(54, 4);
+    g.lineTo(48, -18);
+    g.stroke();
+
+    // 脸颊轮廓与下巴
+    g.strokeStyle = '#ffe9a8';
+    g.lineWidth = 3.8;
+    g.beginPath();
+    g.moveTo(-43, 6);
+    g.quadraticCurveTo(-42, 46, 0, 56);
+    g.quadraticCurveTo(42, 46, 43, 6);
+    g.stroke();
+
+    // 经典左眼下缝线疤痕
+    g.strokeStyle = '#ff5252';
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.moveTo(16, 23);
+    g.quadraticCurveTo(25, 26, 33, 22);
+    g.moveTo(20, 20);
+    g.lineTo(20, 27);
+    g.moveTo(28, 20);
+    g.lineTo(28, 27);
+    g.stroke();
+
+    // 弯弯的开心大笑眼睛
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 3.4;
+    g.beginPath();
+    g.arc(-19, 15, 8, Math.PI * 1.1, Math.PI * 1.9);
+    g.stroke();
+    g.beginPath();
+    g.arc(19, 15, 8, Math.PI * 1.1, Math.PI * 1.9);
+    g.stroke();
+
+    // 阳光灿烂的“嘻嘻嘻”大笑嘴巴
+    g.strokeStyle = '#fff9e6';
+    g.lineWidth = 3.4;
+    g.beginPath();
+    g.moveTo(-27, 29);
+    g.quadraticCurveTo(0, 33, 27, 29);
+    g.quadraticCurveTo(22, 50, 0, 50);
+    g.quadraticCurveTo(-22, 50, -27, 29);
+    g.stroke();
+    // 牙齿横线
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(-22, 38);
+    g.lineTo(22, 38);
+    g.stroke();
+
+    // 红色海贼外衣领口与胸口 X 疤痕
+    g.strokeStyle = '#ff4d4d';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(-26, 56);
+    g.lineTo(-56, 86);
+    g.moveTo(26, 56);
+    g.lineTo(56, 86);
+    g.stroke();
+
+    g.strokeStyle = '#ffd180';
+    g.lineWidth = 2.8;
+    g.beginPath();
+    g.moveTo(-11, 66);
+    g.lineTo(11, 84);
+    g.moveTo(11, 66);
+    g.lineTo(-11, 84);
+    g.stroke();
+
+    // 环绕路飞的 9 个小星芒徽记（代表全船伙伴凝聚）
+    for (let i = 0; i < 9; i++) {
+      const ang = Math.PI * 0.85 + (i / 8) * Math.PI * 1.3;
+      const rx = Math.cos(ang) * 116;
+      const ry = Math.sin(ang) * 108 - 6;
+      g.fillStyle = i % 2 === 0 ? '#ffd54f' : '#70f3ff';
+      g.beginPath();
+      g.arc(rx, ry, 4.2, 0, TAU);
+      g.fill();
+    }
+
+    // 底部铭文横幅 ONE PIECE · MERRY CHRISTMAS
+    g.fillStyle = '#ffe082';
+    g.font = 'bold 17px sans-serif';
+    g.textAlign = 'center';
+    g.fillText('ONE PIECE', 0, 114);
+    g.fillStyle = '#ffffff';
+    g.font = 'bold 12px sans-serif';
+    g.fillText('MERRY CHRISTMAS', 0, 132);
+
+    g.restore();
+  }, 2, 1650);
+
+  /* =========================================================
+     6. 星空背景、圣诞树主粒子群（~7,500 颗）与烟花系统初始化
+     ========================================================= */
+  // 6.1 闪烁背景星辰与金色星尘
+  const bgStars = Array.from({ length: 190 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 0.6 + Math.random() * 1.7,
+    phase: Math.random() * TAU,
+    speed: 0.8 + Math.random() * 2.2,
+    gold: Math.random() < 0.28
+  }));
+
+  const floatingDust = Array.from({ length: 70 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    vx: (Math.random() - 0.5) * 0.015,
+    vy: -0.008 - Math.random() * 0.018,
+    r: 0.9 + Math.random() * 1.9,
+    alpha: 0.25 + Math.random() * 0.55,
+    phase: Math.random() * TAU
+  }));
+
+  // 6.2 7,500 颗核心粒子（同时拥有“圣诞树3D坐标”、“旋涡极坐标”和“路飞纪念线稿目标坐标”）
+  const TREE_PARTICLE_COUNT = 7500;
+  const ornamentPalette = [
+    [255, 68, 88],    // 圣诞红
+    [66, 232, 255],   // 弗兰奇青
+    [82, 245, 132],   // 索隆绿
+    [255, 152, 46],   // 娜美橙
+    [206, 112, 255],  // 罗宾紫
+    [255, 235, 130]   // 星光金
+  ];
+
+  const particles = new Array(TREE_PARTICLE_COUNT);
+  for (let i = 0; i < TREE_PARTICLE_COUNT; i++) {
+    const ratio = i / TREE_PARTICLE_COUNT;
+    let type = 'fill';
+    let hNorm = 0; // 0 = 树底, 1 = 树顶
+    let angle = 0;
+    let radiusNorm = 0;
+    let r = 255, g = 212, b = 102;
+    let size = 1.45;
+
+    if (ratio < 0.24) {
+      // 3 条金色螺旋光带
+      type = 'ribbon';
+      const ribbonIdx = i % 3;
+      hNorm = Math.pow(Math.random(), 0.92);
+      const turns = 4.6;
+      angle = hNorm * turns * TAU + (ribbonIdx * TAU) / 3 + (Math.random() - 0.5) * 0.14;
+      radiusNorm = (1 - hNorm) * 1.03 + (Math.random() - 0.5) * 0.035;
+      r = 255;
+      g = 225 + Math.floor(Math.random() * 28);
+      b = 135 + Math.floor(Math.random() * 75);
+      size = 1.85 + Math.random() * 1.15;
+    } else if (ratio < 0.34) {
+      // 彩色圣诞挂球与星光点缀
+      type = 'ornament';
+      hNorm = Math.pow(Math.random(), 0.85) * 0.95;
+      angle = Math.random() * TAU;
+      radiusNorm = (1 - hNorm) * (0.86 + Math.random() * 0.18);
+      const col = ornamentPalette[i % ornamentPalette.length];
+      [r, g, b] = col;
+      size = 2.2 + Math.random() * 1.3;
+    } else if (ratio < 0.42) {
+      // 树底旋转星光底座光环
+      type = 'ring';
+      hNorm = -0.02 + (Math.random() - 0.5) * 0.015;
+      angle = Math.random() * TAU;
+      const ringBand = i % 2 === 0 ? 1.16 : 1.36;
+      radiusNorm = ringBand + (Math.random() - 0.5) * 0.07;
+      r = 255;
+      g = 216;
+      b = 115;
+      size = 1.5 + Math.random() * 0.9;
+    } else {
+      // 暖金色圣诞树主体锥形体积填充
+      type = 'fill';
+      hNorm = 1 - Math.pow(1 - Math.random(), 0.62);
+      angle = Math.random() * TAU;
+      const shellBias = 0.32 + 0.68 * Math.pow(Math.random(), 0.45);
+      radiusNorm = (1 - hNorm) * shellBias;
+      const warmShift = Math.random();
+      r = 255;
+      g = Math.floor(178 + warmShift * 62);
+      b = Math.floor(64 + warmShift * 78);
+      size = 1.15 + Math.random() * 1.15;
+    }
+
+    // 绑定第三阶段（10.0s - 19.0s）纪念线稿目标点
+    const tp = tributeTemplate[i % tributeTemplate.length];
+    const jitterAngle = Math.random() * TAU;
+    const jitterDist = i >= tributeTemplate.length ? (0.008 + Math.random() * 0.022) : 0;
+
+    particles[i] = {
+      type,
+      hNorm,
+      angle,
+      radiusNorm,
+      r,
+      g,
+      b,
+      size,
+      twinklePhase: Math.random() * TAU,
+      vortexRadius: 0.12 + Math.random() * 0.95,
+      vortexSpeed: 1.8 + Math.random() * 2.6,
+      vortexOffset: Math.random() * TAU,
+      tx: tp.nx + Math.cos(jitterAngle) * jitterDist,
+      ty: tp.ny + Math.sin(jitterAngle) * jitterDist,
+      tr: tp.r,
+      tg: tp.g,
+      tb: tp.b
+    };
+  }
+
+  // 6.3 庆祝烟花粒子系统
+  const fireworks = [];
+  let lastAutoFwPhase = -1;
+
+  function spawnFirework(cx, cy, hexOrRgb) {
+    let rgb = [255, 215, 102];
+    if (Array.isArray(hexOrRgb)) {
+      rgb = hexOrRgb;
+    } else if (typeof hexOrRgb === 'string' && hexOrRgb.startsWith('#')) {
+      const n = parseInt(hexOrRgb.slice(1), 16);
+      rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    const count = 56;
+    for (let i = 0; i < count; i++) {
+      const ang = (i / count) * TAU + (Math.random() - 0.5) * 0.12;
+      const spd = 1.4 + Math.random() * 4.2;
+      fireworks.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 1.0,
+        decay: 0.012 + Math.random() * 0.012,
+        r: rgb[0],
+        g: rgb[1],
+        b: rgb[2],
+        size: 1.8 + Math.random() * 1.6
+      });
+    }
+  }
+
+  /* =========================================================
+     7. 主渲染循环（19 秒无缝循环时间轴）
+     - Phase 1 (0.0s – 6.8s): 3D粒子圣诞树 + 十人众徽章 spiral 入场 + 3.7s 草帽海贼旗降临树顶
+     - Phase 2 (6.8s – 10.0s): 加速旋转并聚拢成金色光芒旋涡
+     - Phase 3 (10.0s – 19.0s): 10.0s 烟花绽放，粒子汇聚放大成路飞与草帽团纪念线稿，随后回流成圣诞树
+     ========================================================= */
+  const LOOP_DURATION = 19.0;
+
+  function render(nowMs) {
+    requestAnimationFrame(render);
+
+    const elapsedSec = (nowMs - timelineStartMs) / 1000;
+    const t = elapsedSec % LOOP_DURATION;
+
+    // 触发关键时间节点烟花（3.7s 海贼旗登顶、10.0s 旋涡大爆发）
+    const fwKey =
+      t >= 3.7 && t < 3.95 ? 1 :
+      t >= 10.0 && t < 10.25 ? 2 :
+      t >= 10.45 && t < 10.7 ? 3 : -1;
+
+    if (fwKey !== -1 && fwKey !== lastAutoFwPhase) {
+      lastAutoFwPhase = fwKey;
+      if (fwKey === 1) {
+        spawnFirework(W * 0.5, H * 0.17, [255, 224, 112]);
+        spawnFirework(W * 0.32, H * 0.26, [255, 86, 86]);
+        spawnFirework(W * 0.68, H * 0.26, [82, 232, 255]);
+      } else if (fwKey === 2) {
+        spawnFirework(W * 0.5, H * 0.46, [255, 220, 108]);
+        spawnFirework(W * 0.26, H * 0.32, [255, 92, 118]);
+        spawnFirework(W * 0.74, H * 0.32, [92, 240, 255]);
+      } else if (fwKey === 3) {
+        spawnFirework(W * 0.36, H * 0.22, [145, 255, 152]);
+        spawnFirework(W * 0.64, H * 0.22, [224, 138, 255]);
+      }
+    } else if (fwKey === -1) {
+      lastAutoFwPhase = -1;
+    }
+
+    // 清空背景并绘制深邃夜空渐变
+    ctx.globalCompositeOperation = 'source-over';
+    const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.42, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
+    bgGrad.addColorStop(0, '#070e29');
+    bgGrad.addColorStop(0.55, '#020512');
+    bgGrad.addColorStop(1, '#000000');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 绘制背景闪烁星辰
+    for (let i = 0; i < bgStars.length; i++) {
+      const s = bgStars[i];
+      const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(elapsedSec * s.speed + s.phase));
+      ctx.fillStyle = s.gold
+        ? `rgba(255, 224, 138, ${twinkle.toFixed(3)})`
+        : `rgba(220, 235, 255, ${(twinkle * 0.85).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * W, s.y * H, s.r, 0, TAU);
+      ctx.fill();
+    }
+
+    // 绘制漂浮金色微尘（入场弹窗背后也柔和飘动）
+    for (let i = 0; i < floatingDust.length; i++) {
+      const d = floatingDust[i];
+      d.x = (d.x + d.vx * 0.016 + 1) % 1;
+      d.y = (d.y + d.vy * 0.016 + 1) % 1;
+      const a = d.alpha * (0.6 + 0.4 * Math.sin(elapsedSec * 2 + d.phase));
+      ctx.fillStyle = `rgba(255, 214, 108, ${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(d.x * W, d.y * H, d.r, 0, TAU);
+      ctx.fill();
+    }
+
+    // 切换为加法发光混合模式（Bloom 辉光质感）
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 计算各阶段融合权重
+    // vortexIn: 6.6s -> 8.2s 树散开为旋涡
+    // tributeIn: 10.0s -> 11.4s 旋涡爆开为路飞与草帽团纪念线稿
+    // tributeOut: 17.4s -> 19.0s 纪念线稿平滑回流成圣诞树
+    const vortexIn = smoothstep(6.5, 8.1, t);
+    const tributeIn = smoothstep(10.0, 11.35, t);
+    const tributeOut = smoothstep(17.4, 19.0, t);
+
+    const treeWeight = (1 - vortexIn) + tributeOut;
+    const vortexWeight = vortexIn * (1 - tributeIn);
+    const tributeWeight = tributeIn * (1 - tributeOut);
+
+    // 几何尺度适配屏幕（兼顾手机竖屏与桌面宽屏）
+    const minDim = Math.min(W, H);
+    const treeHeight = clamp(H * 0.60, 260, 540);
+    const treeBaseRadius = clamp(minDim * 0.24, 105, 225);
+    const treeCenterY = H * 0.55;
+    const centerX = W * 0.5;
+    const centerY = H * 0.5;
+
+    // 圣诞树自转角速度（进入第二阶段前加速旋转）
+    const spinBoost = 1 + smoothstep(5.8, 7.8, t) * 4.2;
+    const baseSpin = elapsedSec * 0.85 * spinBoost;
+
+    // 7.1 绘制树顶温暖金色径向光晕（3.7s 海贼旗抵达树顶后点亮）
+    const topperArrival = easeOutCubic(clamp((t - 3.35) / 0.65, 0, 1));
+    const topperGlowAlpha = topperArrival * clamp(1 - vortexIn * 1.15, 0, 1);
+    if (topperGlowAlpha > 0.01) {
+      const topY = treeCenterY - treeHeight * 0.52;
+      const haloR = minDim * 0.24 * (0.92 + 0.08 * Math.sin(elapsedSec * 4));
+      const halo = ctx.createRadialGradient(centerX, topY, 2, centerX, topY, haloR);
+      halo.addColorStop(0, `rgba(255, 244, 190, ${(0.55 * topperGlowAlpha).toFixed(3)})`);
+      halo.addColorStop(0.35, `rgba(255, 196, 68, ${(0.24 * topperGlowAlpha).toFixed(3)})`);
+      halo.addColorStop(1, 'rgba(255, 160, 20, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(centerX, topY, haloR, 0, TAU);
+      ctx.fill();
+    }
+
+    // 7.2 绘制第二阶段旋涡中心高能光核
+    if (vortexWeight > 0.02) {
+      const pulse = 0.88 + 0.16 * Math.sin(elapsedSec * 9);
+      const coreR = minDim * 0.19 * vortexWeight * pulse;
+      const coreGrad = ctx.createRadialGradient(centerX, centerY, 2, centerX, centerY, coreR);
+      coreGrad.addColorStop(0, `rgba(255, 252, 220, ${(0.85 * vortexWeight).toFixed(3)})`);
+      coreGrad.addColorStop(0.4, `rgba(255, 196, 64, ${(0.42 * vortexWeight).toFixed(3)})`);
+      coreGrad.addColorStop(1, 'rgba(255, 140, 20, 0)');
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, coreR, 0, TAU);
+      ctx.fill();
+    }
+
+    // 7.3 渲染 7,500 颗主粒子（树 -> 旋涡 -> 纪念线稿 -> 树）
+    const tributeScale = clamp(minDim * 0.41, 145, 285) * (0.35 + 0.65 * easeOutCubic(clamp((t - 10.0) / 1.4, 0, 1)));
+    const vortexMaxR = minDim * 0.34;
+    const cameraDist = 720;
+
+    for (let i = 0; i < TREE_PARTICLE_COUNT; i++) {
+      const p = particles[i];
+
+      // 状态 A：3D 圣诞树投影坐标
+      const aTree = p.angle + baseSpin;
+      const r3d = p.radiusNorm * treeBaseRadius;
+      const x3d = Math.cos(aTree) * r3d;
+      const z3d = Math.sin(aTree) * r3d;
+      const y3d = (0.5 - p.hNorm) * treeHeight;
+      const persp = cameraDist / (cameraDist + z3d + 160);
+      const treeX = centerX + x3d * persp;
+      const treeY = treeCenterY + y3d * persp;
+
+      // 状态 B：金色光芒旋涡极坐标
+      const vAngle = p.vortexOffset + elapsedSec * p.vortexSpeed * 2.4 + (1 - p.vortexRadius) * 3.2;
+      const vRad = p.vortexRadius * vortexMaxR * (0.55 + 0.45 * Math.sin(elapsedSec * 3.2 + p.vortexOffset));
+      const vortexX = centerX + Math.cos(vAngle) * vRad;
+      const vortexY = centerY + Math.sin(vAngle) * vRad * 0.72;
+
+      // 状态 C：路飞与草帽团纪念线稿坐标
+      const floatBreath = Math.sin(elapsedSec * 2.2 + p.twinklePhase) * 1.4;
+      const tribX = centerX + p.tx * tributeScale + floatBreath;
+      const tribY = centerY + p.ty * tributeScale + floatBreath * 0.7;
+
+      // 三态加权插值
+      let px = treeX * treeWeight + vortexX * vortexWeight + tribX * tributeWeight;
+      let py = treeY * treeWeight + vortexY * vortexWeight + tribY * tributeWeight;
+
+      // 颜色与亮度混合
+      const cr = Math.round(p.r * (1 - tributeWeight) + p.tr * tributeWeight);
+      const cg = Math.round(p.g * (1 - tributeWeight) + p.tg * tributeWeight);
+      const cb = Math.round(p.b * (1 - tributeWeight) + p.tb * tributeWeight);
+
+      const depthAlpha = clamp(0.45 + 0.55 * ((z3d + treeBaseRadius) / (2 * treeBaseRadius)), 0.35, 1.0);
+      const twinkle = 0.72 + 0.28 * Math.sin(elapsedSec * 5.2 + p.twinklePhase);
+      const alpha = clamp((depthAlpha * (1 - tributeWeight) + 0.92 * tributeWeight) * twinkle, 0.15, 0.98);
+      const pSize = p.size * (persp * (1 - tributeWeight) + 1.05 * tributeWeight);
+
+      // 核心亮粒
+      ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`;
+      ctx.fillRect(px - pSize * 0.5, py - pSize * 0.5, pSize, pSize);
+
+      // 彩球与光带增加一层柔和 Bloom 外晕
+      if ((p.type === 'ornament' || p.type === 'ribbon') && i % 2 === 0) {
+        const glowR = pSize * 2.3;
+        ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${(alpha * 0.22).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, glowR, 0, TAU);
+        ctx.fill();
+      }
+    }
+
+    // 7.4 第一阶段（0.3s 起每 0.32s 依次入场）：草帽十人众徽章螺旋飞入并环绕圣诞树
+    const emblemsAlpha = clamp(1 - vortexIn * 1.3, 0, 1) * (1 - tributeOut);
+    if (emblemsAlpha > 0.02) {
+      const emblemScale = clamp(minDim * 0.044, 17, 30);
+      for (let idx = 0; idx < crewTemplates.length; idx++) {
+        const enterStart = 0.3 + idx * 0.32;
+        if (t < enterStart) continue;
+
+        const progress = easeOutCubic(clamp((t - enterStart) / 0.95, 0, 1));
+        const orbitTier = idx / crewTemplates.length; // 0 -> 1 沿树身由下至上分布
+        const hNorm = 0.10 + orbitTier * 0.76;
+        const targetRadius = ((1 - hNorm) * treeBaseRadius + 34) * (1 - vortexIn * 0.65);
+        const startRadius = Math.max(W, H) * 0.62;
+        const curRadius = lerp(startRadius, targetRadius, progress);
+
+        const orbitAngle =
+          (idx * TAU) / crewTemplates.length +
+          elapsedSec * 0.95 +
+          (1 - progress) * 4.5;
+
+        const ex = centerX + Math.cos(orbitAngle) * curRadius;
+        const ey = treeCenterY + (0.5 - hNorm) * treeHeight + Math.sin(orbitAngle) * curRadius * 0.28;
+        const depthScale = 0.85 + 0.22 * Math.sin(orbitAngle);
+
+        const pts = crewTemplates[idx];
+        const a = progress * emblemsAlpha;
+
+        // 徽章背后微光
+        const eGlow = ctx.createRadialGradient(ex, ey, 1, ex, ey, emblemScale * 1.35);
+        eGlow.addColorStop(0, `rgba(255, 228, 130, ${(0.24 * a).toFixed(3)})`);
+        eGlow.addColorStop(1, 'rgba(255, 228, 130, 0)');
+        ctx.fillStyle = eGlow;
+        ctx.beginPath();
+        ctx.arc(ex, ey, emblemScale * 1.35, 0, TAU);
+        ctx.fill();
+
+        // 徽章粒子点云
+        for (let k = 0; k < pts.length; k++) {
+          const pt = pts[k];
+          const px = ex + pt.nx * emblemScale * depthScale;
+          const py = ey + pt.ny * emblemScale * depthScale;
+          ctx.fillStyle = `rgba(${pt.r}, ${pt.g}, ${pt.b}, ${(0.94 * a).toFixed(3)})`;
+          ctx.fillRect(px - 1.1, py - 1.1, 2.2, 2.2);
+        }
+      }
+    }
+
+    // 7.5 3.7s 草帽海贼旗从星空降临至圣诞树顶端
+    if (t >= 2.9 && emblemsAlpha > 0.02) {
+      const dropProg = easeInOutCubic(clamp((t - 2.9) / 0.85, 0, 1));
+      const targetTopY = treeCenterY - treeHeight * 0.53;
+      const curTopY = lerp(-70, targetTopY, dropProg) + Math.sin(elapsedSec * 3) * 3;
+      const jrScale = clamp(minDim * 0.068, 28, 48) * (0.7 + 0.3 * dropProg);
+      const jrAlpha = dropProg * emblemsAlpha;
+
+      for (let k = 0; k < jollyRogerTemplate.length; k++) {
+        const pt = jollyRogerTemplate[k];
+        const px = centerX + pt.nx * jrScale;
+        const py = curTopY + pt.ny * jrScale;
+        ctx.fillStyle = `rgba(${pt.r}, ${pt.g}, ${pt.b}, ${(0.96 * jrAlpha).toFixed(3)})`;
+        ctx.fillRect(px - 1.25, py - 1.25, 2.5, 2.5);
+      }
+    }
+
+    // 7.6 更新并绘制绽放的烟花粒子
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      const f = fireworks[i];
+      f.x += f.vx;
+      f.y += f.vy;
+      f.vx *= 0.965;
+      f.vy = f.vy * 0.965 + 0.038;
+      f.life -= f.decay;
+
+      if (f.life <= 0) {
+        fireworks.splice(i, 1);
+        continue;
+      }
+
+      ctx.fillStyle = `rgba(${f.r}, ${f.g}, ${f.b}, ${f.life.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.size * f.life, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
