@@ -12,11 +12,14 @@ let nextTabId = 0;
 
 function createHub() {
   const channels = new Set();
+  const log = [];
   return {
     get channels() { return channels; },
+    get log() { return log; },
     add(channel) { channels.add(channel); },
     remove(channel) { channels.delete(channel); },
     send(from, data) {
+      log.push(data);
       for (const channel of channels) {
         if (channel === from) continue;
         setTimeout(() => channel.handlers.forEach(fn => fn({ data })), 0);
@@ -70,8 +73,9 @@ async function loadBgm(options = {}) {
   const winHandlers = {};
   const store = new Map();
   if (options.saved) store.set('bologna-christmas-bgm:v1', JSON.stringify(options.saved));
-  const intervals = new Set();
+  const intervals = new Map();
   const timeouts = new Set();
+  let closed = false;
   const storage = {
     getItem: key => (store.has(key) ? store.get(key) : null),
     setItem: (key, value) => store.set(key, String(value)),
@@ -98,9 +102,9 @@ async function loadBgm(options = {}) {
     URL, URLSearchParams, Promise, Math, Number, JSON, Date,
     BroadcastChannel: FakeChannel,
     fetch: async () => ({ ok: true, json: async () => ({ enabled: true, tracks: [{ id: 't1', title: 'Test', src: '/assets/audio/christmas-2026/t1.mp3' }] }) }),
-    setInterval(fn, ms) { const handle = setInterval(fn, ms); intervals.add(handle); return handle; },
+    setInterval(fn, ms) { if (closed) return 0; const handle = setInterval(fn, ms); intervals.set(handle, { fn, ms }); return handle; },
     clearInterval(handle) { clearInterval(handle); intervals.delete(handle); },
-    setTimeout(fn, ms) { const handle = setTimeout(() => { timeouts.delete(handle); fn(); }, ms); timeouts.add(handle); return handle; },
+    setTimeout(fn, ms) { if (closed) return 0; const handle = setTimeout(() => { timeouts.delete(handle); if (!closed) fn(); }, ms); timeouts.add(handle); return handle; },
     clearTimeout(handle) { clearTimeout(handle); timeouts.delete(handle); },
     addEventListener(type, fn) { (winHandlers[type] ||= []).push(fn); }
   };
@@ -116,9 +120,17 @@ async function loadBgm(options = {}) {
     sandbox, audio,
     get: selector => controls.get(selector),
     state: () => sandbox.BolognaChristmasBgm.getState(),
+    tick(ms) {
+      for (const { fn, ms: period } of [...intervals.values()]) {
+        for (let t = 0; t < Math.floor(ms / period); t++) fn();
+      }
+    },
     close() {
-      intervals.forEach(handle => clearInterval(handle));
+      closed = true;
+      for (const handle of intervals.keys()) clearInterval(handle);
+      intervals.clear();
       timeouts.forEach(handle => clearTimeout(handle));
+      timeouts.clear();
       for (const channel of [...hub.channels]) if (channel.name === 'bologna-christmas-bgm:v1') hub.remove(channel);
     }
   };
@@ -205,5 +217,63 @@ test('a failed takeover releases its claim and lets the healthy tab resume', asy
       assert.equal(failing.state().playing, false);
       assert.equal(first.state().playing, true, 'healthy peer must resume after release');
     } finally { failing.close(); }
+  } finally { first.close(); }
+});
+
+test('a paused tab stays blocked by a peer that is actually playing even if its own claim is newer', async () => {
+  const hub = createHub();
+  const tab = await loadBgm({ hub });
+  try {
+    // Give this tab a successful (newer) claim, then yield without yielding
+    // the playback right: suspend/resume keeps wantsPlay true while paused.
+    await sleep(340); // let the peer probe finish before this tab claims
+    assert.equal(tab.state().playing, true);
+    tab.sandbox.BolognaChristmasBgm.suspend('test-hold');
+    tab.sandbox.BolognaChristmasBgm.resume('test-hold', true);
+    assert.equal(tab.state().playing, false);
+    assert.equal(tab.state().wantsPlay, true);
+    // An older peer that is still playing sends a heartbeat. Playback right
+    // must follow "actually playing", not only startedAt comparison.
+    hub.send(null, { type: 'heartbeat', id: 'older-playing-peer', startedAt: 1, playing: true, at: Date.now() });
+    await sleep(30);
+    assert.equal(tab.state().peerBlocked, true);
+    assert.equal(tab.state().playing, false);
+  } finally { tab.close(); }
+});
+
+test('three tabs converge across heartbeat cycles and an explicit takeover stays audible', async () => {
+  const hub = createHub();
+  const first = await loadBgm({ hub });
+  try {
+    await sleep(340);
+    const second = await loadBgm({ hub });
+    const third = await loadBgm({ hub });
+    try {
+      await sleep(340);
+      assert.equal(first.state().playing, true);
+      assert.equal(second.state().playing, false);
+      assert.equal(third.state().playing, false);
+      for (let cycle = 0; cycle < 3; cycle++) {
+        first.tick(2200); second.tick(2200); third.tick(2200);
+        await sleep(30);
+        assert.equal(first.state().playing, true, 'incumbent keeps the airwaves across heartbeats');
+        assert.equal(second.state().playing, false);
+        assert.equal(third.state().playing, false);
+      }
+      const before = hub.log.length;
+      second.get('[data-play]').dispatch('click'); // explicit takeover
+      await sleep(60);
+      const claims = hub.log.slice(before).filter(data => data.type === 'claim');
+      assert.ok(claims.length > 0, 'explicit takeover must announce a claim');
+      assert.ok(claims.some(data => data.playing === true), 'takeover claim must report audible playback');
+      assert.equal(second.state().playing, true, 'user gesture wins the playback right');
+      assert.equal(first.state().playing, false);
+      assert.equal(third.state().playing, false);
+      for (let cycle = 0; cycle < 2; cycle++) {
+        first.tick(2200); second.tick(2200); third.tick(2200);
+        await sleep(30);
+        assert.equal(second.state().playing, true, 'new incumbent survives later heartbeats');
+      }
+    } finally { second.close(); third.close(); }
   } finally { first.close(); }
 });
