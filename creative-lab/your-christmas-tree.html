@@ -445,6 +445,7 @@
   </main>
   <canvas class="print-stage" id="printCanvas" width="1080" height="1920" aria-hidden="true"></canvas>
 
+  <script src="/assets/js/card-export-guard.js"></script>
   <script>
     "use strict";
 
@@ -514,6 +515,12 @@
       { data: [68, 68, 69, 69], ecc: 18 }
     ];
     const QR_ALIGN = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+
+    const cardGuard = window.BolognaCardExportGuard.createCardExportGuard({
+      query: selector => document.querySelector(selector),
+      createUrl: blob => URL.createObjectURL(blob),
+      revoke: url => URL.revokeObjectURL(url)
+    });
 
     let currentSeed = "";
     let currentTheme = "";
@@ -831,6 +838,8 @@
     }
 
     function newTree(seed, options = {}) {
+      // Seed, style or theme change: drop any pending / displayed card now.
+      cardGuard.invalidate();
       currentSeed = seed.toLowerCase();
       currentTree = themedProfile(currentSeed);
       particles = buildParticles(currentSeed, currentTree, qualityCount());
@@ -2056,27 +2065,22 @@
       return exportProfile;
     }
 
-    let cardPreviewUrl = "";
     function exportCard() {
       const button = document.querySelector("#exportCard");
+      // A token also separates exports of the same seed with different styles.
+      const token = cardGuard.begin();
       button.disabled = true;
       try {
         const seed = currentSeed;
         drawCollectionCard(seed);
         printCanvas.toBlob(blob => {
+          if (!cardGuard.accepts(token)) return; // tree changed while encoding
           button.disabled = false;
           if (!blob) {
             setStatus("收藏卡生成失败，请重试。");
             return;
           }
-          const previousUrl = cardPreviewUrl;
-          cardPreviewUrl = URL.createObjectURL(blob);
-          const link = document.querySelector("#card-download");
-          link.href = cardPreviewUrl;
-          link.download = "bologna-christmas-tree-" + seed.slice(0, 8) + ".png";
-          document.querySelector("#card-image").src = cardPreviewUrl;
-          document.querySelector("#card-preview").hidden = false;
-          if (previousUrl) URL.revokeObjectURL(previousUrl);
+          if (!cardGuard.publish(token, blob, seed)) return;
           setStatus("1080×1920 收藏卡已生成，可以下载或长按保存。");
         }, "image/png");
       } catch {

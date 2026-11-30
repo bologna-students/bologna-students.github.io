@@ -503,6 +503,8 @@
           this.currentMode = 'morning_celesta';
           this.stepIndex = 0;
           this.lastNavIdx = 0;
+          this.scheduler = null;
+          this.pageVisible = true;
         }
 
         init() {
@@ -608,6 +610,7 @@
         }
 
         startScheduler() {
+          if (this.scheduler) return;
           const modes = {
             morning_celesta: {
               // Bright Christmas morning celesta arpeggio
@@ -665,8 +668,8 @@
             }
           };
 
-          setInterval(() => {
-            if (!this.enabled || !this.ctx || this.ctx.state !== "running" || document.hidden) return;
+          this.scheduler = setInterval(() => {
+            if (!this.enabled || !this.ctx || this.ctx.state !== "running" || document.hidden || !this.pageVisible) return;
             const cfg = modes[this.currentMode] || modes.morning_celesta;
             const idx = this.stepIndex % cfg.notes.length;
             const note = cfg.notes[idx];
@@ -685,6 +688,12 @@
 
             this.stepIndex++;
           }, 430);
+        }
+
+        stopScheduler() {
+          if (!this.scheduler) return;
+          clearInterval(this.scheduler);
+          this.scheduler = null;
         }
       }
 
@@ -1667,6 +1676,34 @@
       catch (_) { compositor = makeFallback(); }
       const audio = new XmasAudioEngine();
 
+      // Standalone pages own the shared BGM controller; the homepage iframe
+      // may not have loaded it yet. Keep both paths on the same state model.
+      const embeddedSwitch = document.documentElement.classList.contains('embedded') && window.parent !== window;
+      let nativeWanted = false;   // user asked for native sound
+      let nativeAudible = false;  // native sound can actually be heard
+      function getBgm() {
+        let bgm = window.BolognaChristmasBgm;
+        if (!bgm && embeddedSwitch) {
+          try { if (window.parent.location.origin === window.location.origin) bgm = window.parent.BolognaChristmasBgm; } catch (_) {}
+        }
+        return bgm || null;
+      }
+      function publishNativeAudio() {
+        window.__uniboSwitchNativeAudioEnabled = nativeWanted;
+        window.__uniboSwitchNativeAudioAudible = nativeAudible;
+        if (embeddedSwitch) {
+          try { window.parent.postMessage({ type: 'unibo-switch-audio', enabled: nativeWanted, audible: nativeAudible }, window.location.origin); } catch (_) {}
+        }
+      }
+      function syncNativeAudio() {
+        nativeAudible = nativeWanted && inView && frameInView && !document.hidden;
+        publishNativeAudio();
+        const bgm = getBgm();
+        if (!bgm) return; // mount() re-reads the globals when tracks.json arrives
+        if (nativeAudible) bgm.suspend('switch-native');
+        else bgm.resume('switch-native');
+      }
+
       const orb = {
         x: 18.0, // Starts at 07:30 家里起床
         y: 25.0,
@@ -1763,20 +1800,8 @@
         btnAudio.setAttribute("aria-pressed", String(on));
         btnAudio.classList.toggle('is-on', on);
         btnAudioLabel.textContent = on ? '声音开' : '声音关';
-        let bgm = window.BolognaChristmasBgm;
-        if (!bgm && document.documentElement.classList.contains('embedded') && window.parent !== window) {
-          try {
-            if (window.parent.location.origin === window.location.origin) bgm = window.parent.BolognaChristmasBgm;
-          } catch (_) {}
-        }
-        if (bgm) {
-          if (on) bgm.suspend('switch-native');
-          else bgm.resume('switch-native');
-        } else if (document.documentElement.classList.contains('embedded') && window.parent !== window) {
-          window.parent.postMessage({ type: 'unibo-switch-audio', enabled: on }, window.location.origin);
-        } else {
-          window.__uniboSwitchNativeAudioEnabled = on;
-        }
+        nativeWanted = on;
+        syncNativeAudio();
       });
 
       // Auto-Cycle Loop Button
@@ -1854,12 +1879,31 @@
       function syncVisibility() {
         const active=inView && frameInView && !document.hidden;
         if (!active && frameId) { cancelAnimationFrame(frameId); frameId=0; }
+        audio.pageVisible = active;
         if (audio.ctx) { if (!active) audio.ctx.suspend().catch(()=>{}); else if(audio.enabled) audio.ctx.resume().catch(()=>{}); }
-        if(active) startLoop();
+        if (active) { audio.startScheduler(); startLoop(); }
+        else audio.stopScheduler();
+        // Offscreen native sound is not audible: give the site BGM back its lock.
+        syncNativeAudio();
       }
       if ('IntersectionObserver' in window) new IntersectionObserver(entries=>{ inView=entries[0].isIntersecting; syncVisibility(); }, {threshold:0}).observe(viewportShell);
       document.addEventListener('visibilitychange',syncVisibility);
-      if (document.documentElement.classList.contains('embedded') && window.parent !== window) {
+      window.addEventListener('pagehide', () => {
+        nativeWanted = audio.enabled;
+        nativeAudible = false;
+        publishNativeAudio();
+        const bgm = getBgm();
+        // Yield without starting BGM on a page that is being unloaded.
+        if (bgm) bgm.resume('switch-native', true);
+        audio.stopScheduler();
+      });
+      window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        audio.pageVisible = inView && frameInView && !document.hidden;
+        if (audio.enabled) audio.startScheduler();
+        syncNativeAudio();
+      });
+      if (embeddedSwitch) {
         window.uniboSwitchSetFrameVisibility = visible => {
           frameInView = visible === true;
           syncVisibility();

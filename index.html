@@ -16,7 +16,9 @@
         destination.hash = location.hash;
         location.replace(destination.href);
       }
-      window.addEventListener("DOMContentLoaded", forwardMapAnchor, { once: true });
+      // Redirect before the rest of the home page parses when an old map
+      // anchor is present; still handle anchors set after load.
+      forwardMapAnchor();
       window.addEventListener("hashchange", forwardMapAnchor);
     })();
   </script>
