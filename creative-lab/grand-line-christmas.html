@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02040d">
+<title>Grand Line · Christmas 2026 | Bologna Students</title>
+<link rel="stylesheet" href="/assets/css/christmas-bgm.css">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02040d;color:#fff;font-family:system-ui,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+#return{position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #ffd36b66;border-radius:999px;background:#060b20d9;color:#ffe4a0;text-decoration:none;font-size:13px;backdrop-filter:blur(8px)}
+#return:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.christmas-bgm{display:none!important}
+</style>
+</head>
+<body>
+<iframe title="草帽一伙的圣诞树" allow="autoplay"></iframe>
+<a id="return" href="./your-christmas-tree.html">← 返回专属圣诞树</a>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const back = new URL('./your-christmas-tree.html', location.href);
+  const seed = params.get('s');
+  const style = params.get('v');
+  if (/^[0-9a-f]{32}$/i.test(seed || '')) back.searchParams.set('s', seed.toLowerCase());
+  if (['spiral','coded','aurora'].includes(style)) back.searchParams.set('v', style);
+  if (params.get('t') === 'pirate') back.hash = 't=pirate';
+  document.getElementById('return').href = back.href;
+  const frame = document.querySelector('iframe');
+  const nativeReason = 'grand-line-native';
+  let musicObserver;
+  let nativePlaying = false;
+  let suspended = false;
+  function syncBgm() {
+    const bgm = window.BolognaChristmasBgm;
+    if (!bgm || suspended === nativePlaying) return;
+    suspended = nativePlaying;
+    if (suspended) bgm.suspend(nativeReason);
+    else bgm.resume(nativeReason);
+  }
+  // The shared controller is initialized after its track manifest loads.
+  const bgmReady = new MutationObserver(() => {
+    if (!window.BolognaChristmasBgm) return;
+    bgmReady.disconnect();
+    syncBgm();
+  });
+  bgmReady.observe(document.body, {childList:true});
+  frame.addEventListener('load', () => {
+    musicObserver?.disconnect();
+    const music = frame.contentDocument?.getElementById('music-btn');
+    if (!music) return;
+    const readMusic = () => {
+      nativePlaying = music.classList.contains('playing');
+      syncBgm();
+    };
+    musicObserver = new MutationObserver(readMusic);
+    musicObserver.observe(music, {attributes:true, attributeFilter:['class']});
+    readMusic();
+  });
+  const loadOriginal = () => { frame.src = './grand-line-original.html'; };
+  window.addEventListener('pagehide', () => {
+    musicObserver?.disconnect();
+    frame.src = 'about:blank';
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) loadOriginal();
+  });
+  loadOriginal();
+})();
+</script>
+<script defer src="/assets/js/christmas-bgm.js"></script>
+</body>
+</html>
