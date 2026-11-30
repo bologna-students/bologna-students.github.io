@@ -203,9 +203,13 @@
       if (metadataReady && document.activeElement !== seek) seek.value = String(Math.round(current / duration * 1000));
       timeLabel.textContent = timeText(current) + " / " + (metadataReady ? timeText(duration) : "--:--");
     }
-    function send(type, reason) {
+    function send(type, reason, playing) {
       if (!channel) return;
-      try { channel.postMessage({ type: type, id: id, startedAt: ownStartedAt, playing: !audio.paused, reason: reason || "", at: Date.now() }); } catch (_) {}
+      // An explicit takeover announces the claim before the play() promise
+      // settles, so report the intended audible state instead of the still
+      // paused element. Peers use `playing` to decide who owns playback.
+      const audible = typeof playing === "boolean" ? playing : !audio.paused;
+      try { channel.postMessage({ type: type, id: id, startedAt: ownStartedAt, playing: audible, reason: reason || "", at: Date.now() }); } catch (_) {}
     }
     function newer(peer) { return peer.startedAt > ownStartedAt || (peer.startedAt === ownStartedAt && peer.id > id); }
     function blocked() { return localSuspensions.size > 0 || remoteSuspensions.size > 0; }
@@ -243,7 +247,12 @@
       const now = Date.now();
       remoteSuspensions.forEach(function (at, key) { if (now - at > expiry) remoteSuspensions.delete(key); });
       peers.forEach(function (p, key) { if (now - p.at > expiry) peers.delete(key); });
-      peerBlocked = Array.from(peers.values()).some(newer);
+      // A claim compare alone is not the playback right: a peer that is
+      // actually playing owns the airwaves even if its claim is older than
+      // this tab's last (possibly rejected) claim timestamp.
+      peerBlocked = Array.from(peers.values()).some(function (peer) {
+        return (audio.paused && peer.playing) || newer(peer);
+      });
       if (!peerBlocked && !blocked() && wantsPlay && audio.paused && !autoplayBlocked && !playbackError &&
           !restoreTimer && pageActive && tabVisible) start(false);
       render();
@@ -271,8 +280,13 @@
     function claim(force) {
       const now = Date.now();
       peers.forEach(function (p, key) { if (now - p.at > expiry) peers.delete(key); });
+      // Compare against the candidate timestamp, and only publish it when the
+      // claim succeeds. A rejected claim must not make this tab look newer
+      // than the tab that is actually playing.
+      if (Array.from(peers.values()).some(function (p) {
+        return (!force && p.playing) || p.startedAt > now || (p.startedAt === now && p.id > id);
+      })) { peerBlocked = true; render(); return false; }
       ownStartedAt = now;
-      if (Array.from(peers.values()).some(function (p) { return (!force && p.playing) || newer(p); })) { peerBlocked = true; render(); return false; }
       peerBlocked = false;
       return true;
     }
@@ -299,10 +313,10 @@
       // Only an explicit gesture announces the takeover before playback; an
       // automatic restore waits for a successful play so a failure cannot
       // interrupt a healthy tab.
-      if (fromGesture) send("claim");
       let result;
       try { result = audio.play(); }
       catch (error) { playbackFailed(error); return; }
+      if (fromGesture) send("claim", "", true);
       const confirmed = function () {
         ownStartedAt = Date.now();
         if (!fromGesture) send("claim");
