@@ -29,7 +29,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
   document.getElementById('return').href = back.href;
   const frame = document.querySelector('iframe');
   const nativeReason = 'grand-line-native';
-  let musicObserver;
+  let musicObserver = null;
   let nativePlaying = false;
   let suspended = false;
   function syncBgm() {
@@ -45,7 +45,11 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
     bgmReady.disconnect();
     syncBgm();
   });
-  bgmReady.observe(document.body, {childList:true});
+  function watchBgm() {
+    if (window.BolognaChristmasBgm) syncBgm();
+    else bgmReady.observe(document.body, {childList:true});
+  }
+  watchBgm();
   frame.addEventListener('load', () => {
     musicObserver?.disconnect();
     const music = frame.contentDocument?.getElementById('music-btn');
@@ -60,11 +64,21 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
   });
   const loadOriginal = () => { frame.src = './grand-line-original.html'; };
   window.addEventListener('pagehide', () => {
+    // Release the hold without starting BGM on a page that is unloading.
+    if (suspended && window.BolognaChristmasBgm) window.BolognaChristmasBgm.resume(nativeReason, true);
+    suspended = false;
+    nativePlaying = false;
     musicObserver?.disconnect();
+    musicObserver = null;
+    bgmReady.disconnect();
     frame.src = 'about:blank';
   });
   window.addEventListener('pageshow', event => {
-    if (event.persisted) loadOriginal();
+    if (!event.persisted) return;
+    nativePlaying = false;
+    suspended = false;
+    loadOriginal();
+    watchBgm();
   });
   loadOriginal();
 })();

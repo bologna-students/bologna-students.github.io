@@ -7,7 +7,14 @@
   const channelName = "bologna-christmas-bgm:v1";
   const expiry = 7000;
   const id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
-  let switchNativeActive = window.__uniboSwitchNativeAudioEnabled === true;
+  // The native UNIBO SWITCH sound can be enabled before tracks.json resolves
+  // and this controller exists. Keep the user's intent ("wanted") separate
+  // from whether sound is actually audible, so an offscreen native page does
+  // not leave the whole-site BGM suspended.
+  let switchNativeWanted = window.__uniboSwitchNativeAudioEnabled === true;
+  let switchNativeAudible = typeof window.__uniboSwitchNativeAudioAudible === "boolean"
+    ? window.__uniboSwitchNativeAudioAudible
+    : switchNativeWanted;
   let bgmController = null;
   window.addEventListener("message", function (event) {
     if (event.origin !== location.origin || !event.data || event.data.type !== "unibo-switch-audio") return;
@@ -15,11 +22,9 @@
       const frame = event.source && event.source.frameElement;
       if (!frame || !new URL(frame.src, location.href).pathname.endsWith("/creative-lab/unibo-switch.html")) return;
     } catch (_) { return; }
-    switchNativeActive = event.data.enabled === true;
-    if (bgmController) {
-      if (switchNativeActive) bgmController.suspend("switch-native");
-      else bgmController.resume("switch-native");
-    }
+    switchNativeWanted = event.data.enabled === true;
+    switchNativeAudible = typeof event.data.audible === "boolean" ? event.data.audible : switchNativeWanted;
+    if (bgmController) bgmController.setNativeAudio(switchNativeAudible);
   });
   let store = null;
   let storageAvailable = false;
@@ -57,6 +62,12 @@
     });
     if (!tracks.length) return;
 
+    // The manifest request may have resolved after the user toggled native
+    // sound. Re-read both flags when the controller is finally mounted.
+    switchNativeWanted = window.__uniboSwitchNativeAudioEnabled === true || switchNativeWanted;
+    if (typeof window.__uniboSwitchNativeAudioAudible === "boolean") switchNativeAudible = window.__uniboSwitchNativeAudioAudible;
+    else if (typeof window.__uniboSwitchNativeAudioEnabled === "boolean") switchNativeAudible = switchNativeWanted;
+
     function randomState() {
       return { version: 1, trackId: tracks[Math.floor(Math.random() * tracks.length)].id, currentTime: 0, volume: .25, muted: false, playing: true };
     }
@@ -86,11 +97,13 @@
     let ownStartedAt = 0;
     let peerBlocked = false;
     const peers = new Map();
-    const localSuspensions = new Set(switchNativeActive ? ["switch-native"] : []);
+    const localSuspensions = new Set(switchNativeAudible ? ["switch-native"] : []);
     const remoteSuspensions = new Map();
     let channel = null;
     let heartbeat = 0;
     let saveTimer = 0;
+    let restoreTimer = 0;
+    let tabVisible = document.visibilityState !== "hidden";
 
     const shell = document.createElement("aside");
     shell.className = "christmas-bgm";
@@ -182,32 +195,57 @@
       message.textContent = playbackError ? "音频加载或播放失败，可点击播放重试。" : peerBlocked ? "背景音乐正在此网站的另一个标签页播放。" :
         (autoplayBlocked && wantsPlay ? "浏览器需要你点击“播放”后才能开启音乐。" :
           (!storageAvailable ? "浏览器未开放会话存储；音乐状态无法跨页面保存。" : ""));
-      const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
-      const current = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
-      if (duration > 0 && document.activeElement !== seek) seek.value = String(Math.round(current / duration * 1000));
-      timeLabel.textContent = timeText(current) + " / " + timeText(duration);
+      const metadataReady = audio.readyState >= 1 && Number.isFinite(audio.duration) && audio.duration > 0;
+      const duration = metadataReady ? audio.duration : 0;
+      // Before metadata arrives audio.currentTime can be 0 even though a saved
+      // restore position exists. Show that saved position, not a false 0:00.
+      const current = !metadataReady && restoreTime > 0 ? restoreTime : (Number.isFinite(audio.currentTime) ? audio.currentTime : 0);
+      if (metadataReady && document.activeElement !== seek) seek.value = String(Math.round(current / duration * 1000));
+      timeLabel.textContent = timeText(current) + " / " + (metadataReady ? timeText(duration) : "--:--");
     }
     function send(type, reason) {
       if (!channel) return;
-      try { channel.postMessage({ type: type, id: id, startedAt: ownStartedAt, reason: reason || "", at: Date.now() }); } catch (_) {}
+      try { channel.postMessage({ type: type, id: id, startedAt: ownStartedAt, playing: !audio.paused, reason: reason || "", at: Date.now() }); } catch (_) {}
     }
     function newer(peer) { return peer.startedAt > ownStartedAt || (peer.startedAt === ownStartedAt && peer.id > id); }
     function blocked() { return localSuspensions.size > 0 || remoteSuspensions.size > 0; }
+    function clearRemote(reason) {
+      if (!reason) return;
+      Array.from(remoteSuspensions.keys()).forEach(function (key) {
+        if (key === reason || key.indexOf(reason + ":") === 0) remoteSuspensions.delete(key);
+      });
+    }
     function heartbeatStart() {
       if (!channel || heartbeat) return;
       heartbeat = setInterval(function () {
         if (!audio.paused) send("heartbeat");
         syncPeers();
-        if (localSuspensions.size) send("suspend-heartbeat", id + ":" + Array.from(localSuspensions).join(","));
+        // Broadcast each reason separately: a combined "a,b" key cannot be
+        // cleared by a later "resume(a)" and would linger until expiry.
+        if (localSuspensions.size) localSuspensions.forEach(function (reason) { send("suspend-heartbeat", id + ":" + reason); });
         else if (audio.paused) { clearInterval(heartbeat); heartbeat = 0; }
       }, 2200);
+    }
+    // A restored or freshly opened background tab may not have received any
+    // peer broadcast yet. Ask who is actually playing before auto-resuming.
+    function restoreWithPeerProbe() {
+      if (restoreTimer || !pageActive || !tabVisible || !wantsPlay || !audio.paused) return;
+      if (autoplayBlocked || playbackError || blocked()) { render(); return; }
+      send("probe");
+      restoreTimer = window.setTimeout(function () {
+        restoreTimer = 0;
+        if (!pageActive || !tabVisible || !wantsPlay || !audio.paused || blocked()) { render(); return; }
+        if (Array.from(peers.values()).some(function (p) { return p.playing; })) { peerBlocked = true; render(); return; }
+        start(false);
+      }, 260);
     }
     function syncPeers() {
       const now = Date.now();
       remoteSuspensions.forEach(function (at, key) { if (now - at > expiry) remoteSuspensions.delete(key); });
       peers.forEach(function (p, key) { if (now - p.at > expiry) peers.delete(key); });
       peerBlocked = Array.from(peers.values()).some(newer);
-      if (!peerBlocked && !blocked() && wantsPlay && audio.paused && !autoplayBlocked && !playbackError) start(false);
+      if (!peerBlocked && !blocked() && wantsPlay && audio.paused && !autoplayBlocked && !playbackError &&
+          !restoreTimer && pageActive && tabVisible) start(false);
       render();
     }
     function onMessage(event) {
@@ -220,31 +258,35 @@
         remoteSuspensions.set(data.reason || data.id, Date.now());
         if (!audio.paused) { send("release"); audio.pause(); save(); }
       } else if (data.type === "resume") {
-        remoteSuspensions.delete(data.reason || "");
+        clearRemote(data.reason || "");
+      } else if (data.type === "probe") {
+        if (!audio.paused) send("claim");
       } else if (data.type === "claim" || data.type === "heartbeat") {
-        peers.set(data.id, { id: data.id, startedAt: Number(data.startedAt) || 0, at: Date.now() });
+        peers.set(data.id, { id: data.id, startedAt: Number(data.startedAt) || 0, at: Date.now(), playing: data.playing === true });
         if (!audio.paused && newer(peers.get(data.id))) { audio.pause(); clearInterval(heartbeat); heartbeat = 0; }
         else if (!audio.paused) send("claim");
       } else return;
       syncPeers();
     }
-    function claim() {
+    function claim(force) {
       const now = Date.now();
       peers.forEach(function (p, key) { if (now - p.at > expiry) peers.delete(key); });
       ownStartedAt = now;
-      if (Array.from(peers.values()).some(newer)) { peerBlocked = true; render(); return false; }
+      if (Array.from(peers.values()).some(function (p) { return (!force && p.playing) || newer(p); })) { peerBlocked = true; render(); return false; }
       peerBlocked = false;
-      send("claim");
       return true;
     }
     function playbackFailed(error) {
       autoplayBlocked = error && error.name === "NotAllowedError";
       playbackError = !autoplayBlocked && (!error || error.name !== "AbortError");
+      // Drop our stale claim so other tabs can resume instead of staying silent.
+      ownStartedAt = 0;
       send("release");
       save();
     }
     function start(fromGesture) {
-      if (!pageActive || (!fromGesture && (autoplayBlocked || playbackError))) return;
+      if (!pageActive || !tabVisible || (!fromGesture && (autoplayBlocked || playbackError))) return;
+      if (restoreTimer) { clearTimeout(restoreTimer); restoreTimer = 0; }
       if (fromGesture) {
         autoplayBlocked = false;
         if (playbackError && audio.error) audio.load();
@@ -253,19 +295,29 @@
       wantsPlay = true;
       save();
       if (blocked()) { render(); return; }
-      if (!claim()) return;
+      if (!claim(fromGesture === true)) return;
+      // Only an explicit gesture announces the takeover before playback; an
+      // automatic restore waits for a successful play so a failure cannot
+      // interrupt a healthy tab.
+      if (fromGesture) send("claim");
       let result;
       try { result = audio.play(); }
       catch (error) { playbackFailed(error); return; }
-      if (result && typeof result.then === "function") {
-        result.then(function () { autoplayBlocked = false; heartbeatStart(); save(); })
-          .catch(playbackFailed);
-      } else { autoplayBlocked = false; heartbeatStart(); save(); }
+      const confirmed = function () {
+        ownStartedAt = Date.now();
+        if (!fromGesture) send("claim");
+        autoplayBlocked = false;
+        heartbeatStart();
+        save();
+      };
+      if (result && typeof result.then === "function") result.then(confirmed).catch(playbackFailed);
+      else confirmed();
       if (fromGesture) expanded = true;
       render();
     }
     function pauseByUser() {
       wantsPlay = false;
+      if (restoreTimer) { clearTimeout(restoreTimer); restoreTimer = 0; }
       audio.pause();
       clearInterval(heartbeat);
       heartbeat = 0;
@@ -273,22 +325,25 @@
       save();
     }
     function suspend(reason) {
-      const token = id + ":" + reason;
-      if (reason === "switch-native") switchNativeActive = true;
+      // A blanket release clears every "id:reason" key in other tabs, so only
+      // relinquish the playback claim when taking the first hold; then
+      // re-broadcast all active reasons to keep multiple holds consistent.
+      const firstHold = localSuspensions.size === 0;
       localSuspensions.add(reason);
-      send("release");
-      send("suspend", token);
+      if (firstHold) send("release");
+      localSuspensions.forEach(function (active) { send("suspend", id + ":" + active); });
       audio.pause();
       save();
       heartbeatStart();
       render();
     }
-    function resume(reason) {
+    // silent = yield the lock without trying to start playback (pagehide).
+    function resume(reason, silent) {
       const token = id + ":" + reason;
-      if (reason === "switch-native") switchNativeActive = false;
       localSuspensions.delete(reason);
+      clearRemote(token);
       send("resume", token);
-      if (!blocked() && wantsPlay) start(false);
+      if (!silent && !blocked() && wantsPlay && pageActive && tabVisible) restoreWithPeerProbe();
       else render();
     }
 
@@ -330,19 +385,42 @@
       suspend: suspend,
       resume: resume,
       pause: pauseByUser,
-      getState: function () { return { trackId: track.id, currentTime: audio.currentTime || 0, volume: audio.volume, muted: audio.muted, playing: !audio.paused }; }
+      setNativeAudio: function (audible) {
+        if (audible) suspend("switch-native");
+        else resume("switch-native");
+      },
+      getState: function () {
+        return {
+          trackId: track.id, currentTime: audio.currentTime || 0, volume: audio.volume,
+          muted: audio.muted, playing: !audio.paused, wantsPlay: wantsPlay,
+          suspensions: Array.from(localSuspensions), remoteSuspensions: Array.from(remoteSuspensions.keys()),
+          pendingRestore: restoreTime, tabVisible: tabVisible, peerBlocked: peerBlocked
+        };
+      }
     };
     if (localSuspensions.size) {
       localSuspensions.forEach(function (reason) { send("suspend", id + ":" + reason); });
       heartbeatStart();
     }
     let peerSweep = channel ? window.setInterval(syncPeers, 2500) : 0;
+    document.addEventListener("visibilitychange", function () {
+      tabVisible = document.visibilityState !== "hidden";
+      if (!tabVisible) {
+        if (restoreTimer) { clearTimeout(restoreTimer); restoreTimer = 0; }
+        if (!audio.paused) { audio.pause(); save(); }
+        clearInterval(heartbeat);
+        heartbeat = 0;
+        send("release");
+        render();
+      } else if (wantsPlay) restoreWithPeerProbe();
+    });
     window.addEventListener("pagehide", function () {
       pageActive = false;
       save();
       clearInterval(heartbeat);
       if (peerSweep) clearInterval(peerSweep);
       if (saveTimer) clearTimeout(saveTimer);
+      if (restoreTimer) { clearTimeout(restoreTimer); restoreTimer = 0; }
       peerSweep = 0;
       saveTimer = 0;
       heartbeat = 0;
@@ -353,12 +431,24 @@
     window.addEventListener("pageshow", function (event) {
       if (!event.persisted) return;
       pageActive = true;
+      tabVisible = document.visibilityState !== "hidden";
+      ownStartedAt = 0;
+      peerBlocked = false;
+      peers.clear();
+      remoteSuspensions.clear();
+      // The native page may have changed while this page was in BFCache.
+      switchNativeAudible = typeof window.__uniboSwitchNativeAudioAudible === "boolean"
+        ? window.__uniboSwitchNativeAudioAudible
+        : (window.__uniboSwitchNativeAudioEnabled === true);
+      if (switchNativeAudible) localSuspensions.add("switch-native");
+      else localSuspensions.delete("switch-native");
       if (channel && !peerSweep) peerSweep = window.setInterval(syncPeers, 2500);
       localSuspensions.forEach(function (reason) { send("suspend", id + ":" + reason); });
       if (localSuspensions.size) heartbeatStart();
-      syncPeers();
+      render();
+      if (wantsPlay) restoreWithPeerProbe();
     });
-    if (wantsPlay) start(false);
+    if (wantsPlay) restoreWithPeerProbe();
     render();
   }
 })();

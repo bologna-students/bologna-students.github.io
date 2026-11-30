@@ -168,7 +168,13 @@
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
                 box-shadow 0.24s ease,
                 filter 0.24s ease;
-    z-index: 2;
+    /* The dodge button must never cover the primary action. */
+    z-index: 4;
+  }
+
+  #btn-yes:focus-visible, #btn-no:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
   }
 
   #btn-yes:hover {
@@ -395,6 +401,9 @@
       this.ctx = null;
       this.isPlaying = false;
       this.timer = null;
+      this.introTimer = null;
+      this.chimeTimers = [];
+      this.chimeGeneration = 0;
       this.step = 0;
       // 《We Wish You a Merry Christmas》+《Jingle Bells》轻快八音盒编排
       this.melody = [
@@ -426,8 +435,8 @@
       }
     }
 
-    playBell(freq, duration) {
-      if (!this.ctx || !this.isPlaying) return;
+    playBell(freq, duration, force) {
+      if (!this.ctx || (!this.isPlaying && force !== true)) return;
       const now = this.ctx.currentTime;
 
       // 主音（清脆八音盒正弦波）
@@ -465,19 +474,31 @@
       this.init();
       if (!this.ctx) return;
       const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      const generation = ++this.chimeGeneration;
       notes.forEach((f, idx) => {
-        setTimeout(() => {
-          const prev = this.isPlaying;
-          this.isPlaying = true;
-          this.playBell(f, 0.55);
-          this.isPlaying = prev;
+        const timer = setTimeout(() => {
+          if (generation !== this.chimeGeneration) return;
+          this.playBell(f, 0.55, true);
         }, idx * 65);
+        this.chimeTimers.push(timer);
       });
+    }
+
+    clearTimers() {
+      this.chimeGeneration++;
+      this.chimeTimers.forEach(timer => clearTimeout(timer));
+      this.chimeTimers = [];
+      if (this.introTimer) {
+        clearTimeout(this.introTimer);
+        this.introTimer = null;
+      }
     }
 
     start() {
       this.init();
       if (!this.ctx || this.isPlaying) return;
+      this.chimeTimers.forEach(timer => clearTimeout(timer));
+      this.chimeTimers = [];
       this.isPlaying = true;
       musicBtn.classList.add('playing');
       musicBtn.textContent = '♫';
@@ -494,6 +515,7 @@
 
     stop() {
       this.isPlaying = false;
+      this.clearTimers();
       if (this.timer) {
         clearTimeout(this.timer);
         this.timer = null;
@@ -517,6 +539,28 @@
     synth.toggle();
   });
 
+  // Pause native sound and animation while the tab is hidden; do not restart
+  // music the user explicitly turned off before hiding.
+  let hiddenAt = 0;
+  let resumeMusicOnShow = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      hiddenAt = performance.now();
+      resumeMusicOnShow = synth.isPlaying;
+      if (resumeMusicOnShow) synth.stop();
+    } else {
+      if (hiddenAt) {
+        timelineStartMs += performance.now() - hiddenAt;
+        hiddenAt = 0;
+      }
+      if (!rafId) rafId = requestAnimationFrame(render);
+      if (resumeMusicOnShow) {
+        resumeMusicOnShow = false;
+        synth.start();
+      }
+    }
+  });
+
   btnYes.addEventListener('click', () => {
     if (startedExperience) return;
     startedExperience = true;
@@ -525,9 +569,13 @@
     overlay.classList.add('hidden-out');
     hudCaption.classList.add('active');
 
-    // 2. 启动节日音乐与入场和弦音效
+    // 2. 启动节日音乐与入场和弦音效。延迟启动必须可取消，
+    //    否则用户在和弦后关闭音乐时会被这个回调重新打开。
     synth.playChimeBurst();
-    setTimeout(() => synth.start(), 320);
+    synth.introTimer = setTimeout(() => {
+      synth.introTimer = null;
+      if (startedExperience) synth.start();
+    }, 320);
 
     // 3. 从 t = 0 重新启动 19 秒完整粒子动画周期，并在树周围释放开场礼花
     timelineStartMs = performance.now();
@@ -1249,9 +1297,11 @@
      - Phase 3 (10.0s – 19.0s): 10.0s 烟花绽放，粒子汇聚放大成路飞与草帽团纪念线稿，随后回流成圣诞树
      ========================================================= */
   const LOOP_DURATION = 19.0;
+  let rafId = 0;
 
   function render(nowMs) {
-    requestAnimationFrame(render);
+    if (document.hidden) { rafId = 0; return; }
+    rafId = requestAnimationFrame(render);
 
     const elapsedSec = (nowMs - timelineStartMs) / 1000;
     const t = elapsedSec % LOOP_DURATION;
@@ -1512,7 +1562,7 @@
     }
   }
 
-  requestAnimationFrame(render);
+  rafId = requestAnimationFrame(render);
 })();
 </script>
 </body>
