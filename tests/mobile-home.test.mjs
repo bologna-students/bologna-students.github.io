@@ -6,21 +6,22 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const lifeMap = readFileSync(new URL('../life-map.html', import.meta.url), 'utf8');
 const mobileCss = readFileSync(new URL('../mobile-home.css', import.meta.url), 'utf8');
 const consentJs = readFileSync(new URL('../analytics-consent.js', import.meta.url), 'utf8');
-const baseline = execFileSync('git', ['show', '219565f:index.html'], { cwd: root, encoding: 'utf8' });
+const baseline = execFileSync('git', ['show', 'a73bbdb:index.html'], { cwd: root, encoding: 'utf8' });
+const forum = 'https://unibo-anonymous-forum-staging.hongdavid0921.workers.dev/';
 
 function placeCards(html) {
   return [...html.matchAll(/<article[^>]*class="[^"]*\bplace-card\b[^"]*"[^>]*>[\s\S]*?<\/article>/g)].map((match) => match[0]);
 }
 
-test('mobile shortcuts use current, real destinations and omit staging or paused projects', () => {
+test('home shortcuts use the four approved public destinations', () => {
   const nav = home.match(/<nav class="mobile-shortcuts"[\s\S]*?<\/nav>/)?.[0] || '';
   const hrefs = [...nav.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(hrefs, ['december-2026.html', 'student-services.html', '#category-1', '#search']);
-  assert.doesNotMatch(nav, /workers\.dev|hok-campus|halloween/i);
-  assert.match(home, /UniBo 匿名论坛目前处于内部测试，开放时间待确认/);
-  assert.doesNotMatch(home, /匿名论坛 · 公开 Beta/);
+  assert.deepEqual(hrefs, ['december-2026.html', 'student-services.html', 'life-map.html', forum]);
+  assert.doesNotMatch(nav, /hok-campus|halloween/i);
+  assert.match(nav, /校园交流 · 公开 Beta/);
 });
 
 test('Christmas entry and current December notice stay available on mobile', () => {
@@ -31,13 +32,27 @@ test('Christmas entry and current December notice stay available on mobile', () 
 });
 
 test('all 53 place cards and existing map destinations are unchanged from the release base', () => {
-  const current = placeCards(home);
+  const current = placeCards(lifeMap);
   const original = placeCards(baseline);
   assert.equal(current.length, 53);
+  assert.equal(placeCards(home).length, 0);
   assert.deepEqual(current, original);
-  assert.equal((home.match(/class="map-link"/g) || []).length, (baseline.match(/class="map-link"/g) || []).length);
-  assert.match(home, /id="search" type="search"/);
-  assert.match(home, /id="category-1"/);
+  assert.deepEqual(
+    [...lifeMap.matchAll(/<section class="category-section" id="category-([1-5])"[^>]*>[\s\S]*?<\/section>/g)]
+      .map(([section]) => placeCards(section).length),
+    [15, 13, 8, 7, 10]
+  );
+  assert.match(lifeMap, /id="search" type="search"/);
+  assert.match(home, /search\|category-\[1-5\]/);
+});
+
+test('both sponsor sections keep the original markup and surrounding placement', () => {
+  for (const className of ['sponsor-hero', 'footer-partners']) {
+    const section = new RegExp(`<section class="${className}"[\\s\\S]*?<\\/section>`);
+    assert.equal(home.match(section)?.[0], baseline.match(section)?.[0]);
+  }
+  assert.match(home, /<\/nav>\s*<section class="sponsor-hero"/);
+  assert.match(home, /<footer>[\s\S]*?<section class="footer-partners"/);
 });
 
 test('mobile styles provide two-column shortcuts without hiding the Christmas card or disabling reduced motion', () => {
@@ -48,11 +63,12 @@ test('mobile styles provide two-column shortcuts without hiding the Christmas ca
   assert.match(mobileCss, /prefers-reduced-motion:\s*reduce/);
 });
 
-test('Umami shortcut events are fixed-name and opt-in; no Staging forum destination is tracked', () => {
+test('Umami events remain fixed-name and opt-in, and the public Beta link has no event', () => {
   assert.match(consentJs, /"shortcut-dates":\s*EVENT_NAMES\.shortcutDates/);
   assert.match(consentJs, /readChoice\(\) !== "accepted"/);
   assert.doesNotMatch(consentJs, /shortcutForum|shortcutHalloween/);
-  assert.doesNotMatch(navSource(), /workers\.dev/);
+  assert.match(navSource(), /data-bologna-analytics="shortcut-food"/);
+  assert.doesNotMatch(navSource().match(/<a class="mobile-shortcut forum-shortcut"[^>]*>/)?.[0] || '', /data-bologna-analytics/);
 });
 
 function navSource() {
