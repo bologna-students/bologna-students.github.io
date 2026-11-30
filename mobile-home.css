@@ -1,7 +1,4 @@
-/* Focused phone-first layer. Desktop layout remains owned by index.html. */
-.mobile-shortcuts {
-  display: none;
-}
+/* Shared home shortcuts and phone layout adjustments. */
 
 .hero-about {
   margin-top: 5px;
@@ -25,8 +22,8 @@
   padding-left: 10px;
 }
 
-@media (max-width: 959px) {
   .mobile-shortcuts {
+    grid-area: tools;
     order: 1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -53,6 +50,11 @@
 
   .mobile-shortcut:active {
     background: var(--wash);
+  }
+
+  .forum-shortcut {
+    border-color: rgba(126, 45, 39, .34);
+    background: #f8eddf;
   }
 
   .mobile-shortcut:focus-visible {
@@ -102,6 +104,7 @@
     overflow-wrap: anywhere;
   }
 
+@media (max-width: 959px) {
   .tools {
     order: 2;
     padding-top: 9px;
