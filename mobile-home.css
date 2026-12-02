@@ -3,7 +3,7 @@
 .hero-about {
   margin-top: 5px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .hero-about summary {
@@ -39,11 +39,11 @@
     align-items: center;
     gap: 10px;
     padding: 10px 11px;
-    border: 1px solid rgba(120, 83, 63, .19);
-    border-radius: 12px;
+    border-bottom: 1px solid var(--line);
+
     color: var(--ink);
-    background: rgba(255, 253, 247, .9);
-    box-shadow: 0 5px 14px rgba(69, 46, 34, .045);
+    background: transparent;
+
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
   }
@@ -52,10 +52,7 @@
     background: var(--wash);
   }
 
-  .forum-shortcut {
-    border-color: rgba(126, 45, 39, .34);
-    background: #f8eddf;
-  }
+
 
   .mobile-shortcut:focus-visible {
     outline: 3px solid rgba(164, 60, 50, .45);
@@ -68,11 +65,7 @@
     flex: 0 0 38px;
     display: grid;
     place-items: center;
-    border: 1px solid rgba(164, 60, 50, .2);
-    border-radius: 11px 9px 12px 8px;
     color: var(--red-dark);
-    background: #f7efe2;
-    transform: rotate(-2deg);
   }
 
   .shortcut-icon svg {
@@ -93,13 +86,13 @@
 
   .mobile-shortcut strong {
     color: var(--red-dark);
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.3;
   }
 
   .mobile-shortcut small {
     color: var(--muted);
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
@@ -137,18 +130,18 @@
   .hero-updated {
     margin-top: 5px;
     padding: 2px 7px;
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .hero-source {
     margin-top: 6px;
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.45;
   }
 
   .hero-about {
     margin-top: 4px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .hero .november-entry:not(.christmas-entry),
@@ -184,11 +177,11 @@
   }
 
   .mobile-shortcut strong {
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .mobile-shortcut small {
-    font-size: 8.5px;
+    font-size: 12px;
   }
 
   .sponsor-hero {
@@ -196,7 +189,7 @@
   }
 
   .event-archive-status {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.6;
   }
 }
