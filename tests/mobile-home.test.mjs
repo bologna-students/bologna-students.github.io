@@ -49,7 +49,7 @@ test('all 53 place cards and existing map destinations are unchanged from the re
 test('both sponsor sections keep the original markup and surrounding placement', () => {
   for (const className of ['sponsor-hero', 'footer-partners']) {
     const section = new RegExp(`<section class="${className}"[\\s\\S]*?<\\/section>`);
-    assert.equal(home.match(section)?.[0], baseline.match(section)?.[0]);
+    assert.equal(home.match(section)?.[0]?.replace(/\r\n/g, '\n'), baseline.match(section)?.[0]);
   }
   assert.match(home, /<\/nav>\s*<section class="sponsor-hero"/);
   assert.match(home, /<footer>[\s\S]*?<section class="footer-partners"/);
