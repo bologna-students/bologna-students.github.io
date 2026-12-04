@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bologna-students.github.io/sitemap.xml
