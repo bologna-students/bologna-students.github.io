@@ -9,6 +9,20 @@ guideSearch.addEventListener('toggle', () => {
   new PagefindUI({
     element: '#guide-search',
     bundlePath: '/pagefind/',
+    showSubResults: true,
+    processResult: (result) => {
+      const query = host.querySelector('input')?.value.replace(/\s+/g, '') || '';
+      if (!/(?:周末|周日).*自习/.test(query) || !result.url?.endsWith('/student-services.html')) return result;
+      const section = result.sub_results?.find(item => item.url?.endsWith('#weekend-study-rooms'));
+      if (section) {
+        result.url = section.url;
+        result.meta.title = section.title;
+        result.excerpt = section.excerpt;
+        result.plain_excerpt = section.plain_excerpt;
+        result.sub_results = [];
+      }
+      return result;
+    },
     showImages: false,
     translations: {
       placeholder: '搜索居留、年票、考试…',
