@@ -12,14 +12,16 @@
     shortcutDates: "home_shortcut_dates_click",
     shortcutServices: "home_shortcut_services_click",
     shortcutFood: "home_shortcut_food_click",
-    shortcutSearch: "home_shortcut_search_click"
+    shortcutSearch: "home_shortcut_search_click",
+    telegramCommunity: "home_telegram_community_click"
   };
   var DATA_EVENT_NAMES = {
     "arcade-entry": EVENT_NAMES.arcade,
     "shortcut-dates": EVENT_NAMES.shortcutDates,
     "shortcut-services": EVENT_NAMES.shortcutServices,
     "shortcut-food": EVENT_NAMES.shortcutFood,
-    "shortcut-search": EVENT_NAMES.shortcutSearch
+    "shortcut-search": EVENT_NAMES.shortcutSearch,
+    "telegram-community": EVENT_NAMES.telegramCommunity
   };
   var volatileChoice = null;
   var trackerStarted = false;
