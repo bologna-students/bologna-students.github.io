@@ -109,7 +109,7 @@
     shell.className = "christmas-bgm";
     shell.setAttribute("aria-label", "圣诞背景音乐");
     shell.innerHTML =
-      '<button class="christmas-bgm__capsule" type="button" aria-expanded="false" aria-controls="christmas-bgm-panel">' +
+      '<button class="christmas-bgm__capsule" type="button" aria-label="圣诞音乐控制" aria-expanded="false" aria-controls="christmas-bgm-panel">' +
         '<span class="christmas-bgm__note" aria-hidden="true">♫</span><span class="christmas-bgm__capsule-label">圣诞音乐</span><span class="christmas-bgm__status" data-status></span>' +
       '</button><section class="christmas-bgm__panel" id="christmas-bgm-panel" hidden>' +
         '<div class="christmas-bgm__heading"><div><p class="christmas-bgm__eyebrow">BOLOGNA STUDENTS · CHRISTMAS</p><h2 data-title></h2><p class="christmas-bgm__artist" data-artist></p></div><button class="christmas-bgm__close" type="button" aria-label="收起音乐面板">×</button></div>' +
