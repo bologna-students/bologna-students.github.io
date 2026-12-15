@@ -22,9 +22,115 @@
   padding-left: 10px;
 }
 
+.home-core-flow {
+  grid-area: tools;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+#public-guide-search {
+  min-width: 0;
+  margin: 0;
+}
+
+.home-priority-deadlines {
+  padding: 14px;
+  border: 1px solid rgba(164, 60, 50, .2);
+  border-left: 4px solid var(--red);
+  border-radius: 14px;
+  background: rgba(255, 253, 247, .88);
+}
+
+.home-priority-deadlines h2 {
+  margin: 0 0 9px;
+  color: var(--red-dark);
+  font: 700 16px/1.35 Georgia, "Noto Serif SC", "Songti SC", serif;
+}
+
+.home-deadline-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.home-deadline-card {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 70px;
+  padding: 9px 10px;
+  border: 1px solid rgba(120, 83, 63, .16);
+  border-radius: 10px;
+  color: var(--ink);
+  background: #fffefa;
+  text-decoration: none;
+}
+
+.home-deadline-card strong { color: var(--red-dark); font-size: 13px; line-height: 1.35; }
+.home-deadline-card span { color: var(--muted); font-size: 11px; line-height: 1.45; }
+.home-deadline-card:hover { border-color: rgba(164, 60, 50, .42); }
+.home-deadline-card:focus-visible,
+.home-priority-deadlines a:focus-visible,
+.home-community-section a:focus-visible,
+.home-feature-links a:focus-visible { outline: 3px solid rgba(164, 60, 50, .45); outline-offset: 2px; }
+
+.home-deadlines-note,
+.home-deadlines-all { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.home-deadlines-all a { color: var(--red-dark); font-weight: 700; text-underline-offset: 3px; }
+
+.home-community-section {
+  padding: 16px;
+  border: 1px solid rgba(120, 83, 63, .2);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 253, 247, .98), rgba(241, 238, 224, .82));
+}
+
+.home-community-section h2 {
+  margin: 0;
+  color: #304b3b;
+  font: 700 19px/1.3 Georgia, "Noto Serif SC", "Songti SC", serif;
+}
+
+.home-community-section p { margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.home-community-section .home-community-note { font-size: 11px; }
+.home-community-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.home-community-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 13px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none; }
+.home-community-primary { color: #fffaf0; background: #8d3932; }
+.home-community-primary:hover { background: #742d28; }
+.home-community-secondary { border: 1px solid rgba(48, 75, 59, .25); color: #304b3b; background: rgba(255, 255, 255, .6); }
+
+.home-christmas-entry .christmas-frog-row { display: none; }
+.home-feature-links { display: flex; align-items: center; gap: 8px; }
+.home-feature-links > span { color: var(--muted); font-size: 12px; }
+.home-feature-links .mobile-shortcut { flex: 1 1 240px; }
+.home-core-flow .unibo-switch-home { margin: 2px 0 0; }
+
+@media (max-width: 959px) {
+  .home-core-flow { order: 1; gap: 11px; }
+  .mobile-shortcuts { order: 0; }
+  .sponsor-hero { order: 2; }
+}
+
+@media (max-width: 600px) {
+  .home-priority-deadlines { padding: 11px; }
+  .home-priority-deadlines h2 { font-size: 15px; }
+  .home-deadline-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .home-deadline-card { min-height: 0; padding: 8px 9px; }
+  .home-deadline-card strong { font-size: 12px; }
+  .home-deadline-card span { font-size: 11px; }
+  .home-community-section { padding: 13px; }
+  .home-community-section h2 { font-size: 17px; }
+  .home-community-section p { font-size: 12px; }
+  .home-community-actions { display: grid; grid-template-columns: 1fr; }
+  .home-community-actions a { width: 100%; box-sizing: border-box; }
+}
+
   .mobile-shortcuts {
-    grid-area: tools;
-    order: 1;
+    grid-area: auto;
+    order: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
