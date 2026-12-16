@@ -69,7 +69,7 @@
     else if (typeof window.__uniboSwitchNativeAudioEnabled === "boolean") switchNativeAudible = switchNativeWanted;
 
     function randomState() {
-      return { version: 1, trackId: tracks[Math.floor(Math.random() * tracks.length)].id, currentTime: 0, volume: .25, muted: false, playing: true };
+      return { version: 1, trackId: tracks[Math.floor(Math.random() * tracks.length)].id, currentTime: 0, volume: .25, muted: false, playing: false };
     }
     let state = randomState();
     if (store) {
@@ -82,7 +82,7 @@
             currentTime: Number.isFinite(saved.currentTime) && saved.currentTime > 0 ? saved.currentTime : 0,
             volume: Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : .25,
             muted: saved.muted === true,
-            playing: saved.playing !== false
+            playing: saved.playing === true && saved.userEnabled === true
           };
         }
       } catch (_) { storageAvailable = false; }
@@ -97,7 +97,9 @@
     let ownStartedAt = 0;
     let peerBlocked = false;
     const peers = new Map();
+    const film = document.querySelector("#ce-posto video");
     const localSuspensions = new Set(switchNativeAudible ? ["switch-native"] : []);
+    if (film && !film.paused && !film.ended) localSuspensions.add("campus-film");
     const remoteSuspensions = new Map();
     let channel = null;
     let heartbeat = 0;
@@ -117,7 +119,7 @@
         '<label class="christmas-bgm__range-label" for="christmas-bgm-seek"><span>播放进度</span><span data-time>0:00 / 0:00</span></label>' +
         '<input id="christmas-bgm-seek" class="christmas-bgm__range" data-seek type="range" min="0" max="1000" value="0" aria-label="播放进度">' +
         '<div class="christmas-bgm__controls"><button class="christmas-bgm__play" data-play type="button"></button><button class="christmas-bgm__mute" data-mute type="button"></button><label class="christmas-bgm__volume-label" for="christmas-bgm-volume">音量</label><input id="christmas-bgm-volume" class="christmas-bgm__range christmas-bgm__volume" data-volume type="range" min="0" max="1" step="0.01" aria-label="音量"></div>' +
-        '<p class="christmas-bgm__footnote">每次访问随机选择一首；结束后循环同一首。部分手机请用设备音量调节。</p></section>';
+        '<p class="christmas-bgm__footnote">默认静音，点击播放后才开启；影片播放时暂停背景音乐。部分手机请用设备音量调节。</p></section>';
     document.body.appendChild(shell);
     const q = function (sel) { return shell.querySelector(sel); };
     const consentNotice = document.getElementById("umami-consent-notice");
@@ -172,6 +174,7 @@
       state.volume = Number.isFinite(audio.volume) ? audio.volume : state.volume;
       state.muted = audio.muted;
       state.playing = wantsPlay;
+      state.userEnabled = wantsPlay;
       if (store) {
         try { store.setItem(storageKey, JSON.stringify(state)); }
         catch (_) { storageAvailable = false; }
@@ -296,10 +299,11 @@
       // Drop our stale claim so other tabs can resume instead of staying silent.
       ownStartedAt = 0;
       send("release");
+      localSuspensions.forEach(function (reason) { send("suspend", id + ":" + reason); });
       save();
     }
     function start(fromGesture) {
-      if (!pageActive || !tabVisible || (!fromGesture && (autoplayBlocked || playbackError))) return;
+      if (!pageActive || !tabVisible || (!fromGesture && (!wantsPlay || autoplayBlocked || playbackError))) return;
       if (restoreTimer) { clearTimeout(restoreTimer); restoreTimer = 0; }
       if (fromGesture) {
         autoplayBlocked = false;
@@ -318,6 +322,7 @@
       catch (error) { playbackFailed(error); return; }
       if (fromGesture) send("claim", "", true);
       const confirmed = function () {
+        if (!wantsPlay || blocked() || !pageActive || !tabVisible) { audio.pause(); save(); return; }
         ownStartedAt = Date.now();
         if (!fromGesture) send("claim");
         autoplayBlocked = false;
@@ -395,6 +400,11 @@
     audio.addEventListener("error", function () { playbackFailed(audio.error); });
     audio.addEventListener("ended", function () { try { audio.currentTime = 0; } catch (_) {} save(); if (wantsPlay) start(false); });
 
+    if (film) {
+      film.addEventListener("play", function () { if (!localSuspensions.has("campus-film")) suspend("campus-film"); });
+      const releaseFilm = function () { if (localSuspensions.has("campus-film")) resume("campus-film"); };
+      ["pause", "ended", "emptied", "error"].forEach(function (event) { film.addEventListener(event, releaseFilm); });
+    }
     bgmController = window.BolognaChristmasBgm = {
       suspend: suspend,
       resume: resume,
@@ -425,6 +435,10 @@
         clearInterval(heartbeat);
         heartbeat = 0;
         send("release");
+        if (localSuspensions.size) {
+          localSuspensions.forEach(function (reason) { send("suspend", id + ":" + reason); });
+          heartbeatStart();
+        }
         render();
       } else if (wantsPlay) restoreWithPeerProbe();
     });
@@ -456,6 +470,8 @@
         : (window.__uniboSwitchNativeAudioEnabled === true);
       if (switchNativeAudible) localSuspensions.add("switch-native");
       else localSuspensions.delete("switch-native");
+      if (film && !film.paused && !film.ended) localSuspensions.add("campus-film");
+      else localSuspensions.delete("campus-film");
       if (channel && !peerSweep) peerSweep = window.setInterval(syncPeers, 2500);
       localSuspensions.forEach(function (reason) { send("suspend", id + ":" + reason); });
       if (localSuspensions.size) heartbeatStart();
