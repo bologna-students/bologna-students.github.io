@@ -11,8 +11,13 @@ guideSearch.addEventListener('toggle', () => {
     const query = normalizeQuery(term);
     if (/^permesso(?: di soggiorno)?$/i.test(query)) return '居留';
     if (/^bus pass(?:es)?$/i.test(query)) return 'abbonamento';
-    // Quote a single complete Latin/alphanumeric token or mixed-script token rather than matching arbitrary prefixes.
-    if (/^[\p{L}\p{N}]+$/u.test(query) && /[a-z]/i.test(query) && query.length >= 3) return '"' + query + '"';
+    // Pagefind uses exact phrase mode for outer quotes. Preserve word boundaries
+    // between Latin/digit and Han runs so mixed queries remain searchable.
+    if (/^[\p{L}\p{N}]+$/u.test(query) && /[a-z]/i.test(query) && query.length >= 3) {
+      const phrase = query.replace(/([A-Za-z0-9])(?=\p{Script=Han})/gu, '$1 ')
+        .replace(/(\p{Script=Han})(?=[A-Za-z0-9])/gu, '$1 ');
+      return '"' + phrase + '"';
+    }
     return query;
   };
   new PagefindUI({
