@@ -1,0 +1,33 @@
+name: Temporary maintenance browser verification
+on:
+  push:
+    branches:
+      - test/maintenance-20261216
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install isolated test tools
+        run: npm install --prefix "$RUNNER_TEMP/maintenance-tools" --no-audit --no-fund playwright@1.57.0 pagefind@1.6.0
+      - name: Rebuild six-page search index in runner only
+        run: |
+          mkdir -p "$RUNNER_TEMP/search-input"
+          cp student-services.html degree-directory.html life-map.html december-2026.html almaesami-exam-registration-guide.html tper-student-transport-guide.html "$RUNNER_TEMP/search-input/"
+          "$RUNNER_TEMP/maintenance-tools/node_modules/.bin/pagefind" --site "$RUNNER_TEMP/search-input" --output-path "$RUNNER_TEMP/search-output" --force-language zh
+          rm -rf pagefind
+          cp -a "$RUNNER_TEMP/search-output" pagefind
+      - name: Real Chrome browser smoke and search regression
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &
+          sleep 2
+          node .github/maintenance-browser-20261216.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: maintenance-browser-evidence
+          path: maintenance-film-mobile.png
+          if-no-files-found: ignore
