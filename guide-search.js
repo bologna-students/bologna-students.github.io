@@ -10,6 +10,7 @@ guideSearch.addEventListener('toggle', () => {
   const searchTerm = term => {
     const query = normalizeQuery(term);
     if (/^permesso(?: di soggiorno)?$/i.test(query)) return '居留';
+    if (/^bus pass(?:es)?$/i.test(query)) return 'abbonamento';
     // Quote a single complete Latin/alphanumeric token or mixed-script token rather than matching arbitrary prefixes.
     if (/^[\p{L}\p{N}]+$/u.test(query) && /[a-z]/i.test(query) && query.length >= 3) return '"' + query + '"';
     return query;

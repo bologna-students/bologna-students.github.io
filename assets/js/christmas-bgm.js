@@ -128,8 +128,8 @@
         const rect = consentNotice.getBoundingClientRect();
         const style = window.getComputedStyle(consentNotice);
         const visibleAtBottom = !consentNotice.hidden && style.display !== "none" &&
-          style.visibility !== "hidden" && rect.height > 0 && rect.bottom >= window.innerHeight - 8;
-        shell.style.setProperty("--bgm-consent-offset", visibleAtBottom ? Math.ceil(rect.height + 10) + "px" : "0px");
+          style.visibility !== "hidden" && rect.height > 0 && rect.top < window.innerHeight;
+        shell.style.setProperty("--bgm-consent-offset", visibleAtBottom ? Math.ceil(window.innerHeight - rect.top + 12) + "px" : "0px");
       };
       adjustForConsentNotice();
       if ("ResizeObserver" in window) new ResizeObserver(adjustForConsentNotice).observe(consentNotice);
