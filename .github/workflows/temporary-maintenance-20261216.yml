@@ -25,9 +25,28 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &
           sleep 2
           node .github/maintenance-browser-20261216.cjs
+      - name: Export verified generated index changes
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, pathlib, subprocess
+          old = set(subprocess.check_output(['git','ls-files','-z','pagefind']).decode().strip('\x00').split('\x00'))
+          new = {p.as_posix() for p in pathlib.Path('pagefind').rglob('*') if p.is_file()}
+          for p in sorted(old-new): print('INDEX_DELETE '+p)
+          for p in sorted(new):
+              b=pathlib.Path(p).read_bytes()
+              sha=hashlib.sha1(b'blob '+str(len(b)).encode()+b'\x00'+b).hexdigest()
+              previous=subprocess.run(['git','rev-parse','HEAD:'+p],capture_output=True,text=True)
+              if previous.returncode==0 and previous.stdout.strip()==sha: continue
+              data=base64.b64encode(b).decode()
+              print('INDEX_FILE '+p+' '+sha+' '+str(len(data)))
+              for i in range(0,len(data),2000): print('INDEX_DATA '+p+' '+data[i:i+2000])
+          print('INDEX_EXPORT_COMPLETE')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: maintenance-browser-evidence
-          path: maintenance-film-mobile.png
+          path: |
+            maintenance-film-mobile.png
+            pagefind/
           if-no-files-found: ignore

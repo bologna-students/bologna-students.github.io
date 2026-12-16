@@ -10,6 +10,8 @@
   color: var(--bgm-ink);
   font: 500 13px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
+.christmas-bgm { padding-bottom: var(--bgm-consent-offset, 0px); }
+.christmas-bgm button { scroll-margin-bottom: var(--bgm-consent-offset, 0px); }
 .christmas-bgm *, .christmas-bgm *::before, .christmas-bgm *::after { box-sizing: border-box; }
 .christmas-bgm button, .christmas-bgm input { font: inherit; }
 .christmas-bgm button { color: inherit; }

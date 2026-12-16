@@ -25,8 +25,9 @@ const fs = require('node:fs');
       await video.evaluate(v=>v.pause());
     });
     await check('explicit BGM and film suspension',async()=>{
+      assert.equal(await page.locator('#umami-consent-notice').isVisible(),true);
       await page.locator('.christmas-bgm__capsule').click();
-      await page.locator('.christmas-bgm [data-play]').click();
+      await page.locator('.christmas-bgm [data-play]').click({timeout:10000});
       await page.waitForFunction(()=>BolognaChristmasBgm.getState().playing,{},{timeout:15000});
       await page.locator('#ce-posto video').evaluate(v=>v.play());
       await page.waitForFunction(()=>!BolognaChristmasBgm.getState().playing);
@@ -37,6 +38,7 @@ const fs = require('node:fs');
       await page.waitForFunction(()=>!!window.BolognaChristmasBgm);
       assert.equal(await page.evaluate(()=>BolognaChristmasBgm.getState().playing),false);
     });
+    await check('reject analytics through real consent UI',async()=>{await page.locator('#umami-consent-notice [data-umami-choice=reject]').click();assert.equal(await page.locator('#umami-consent-notice').isVisible(),false);});
     await page.locator('#public-guide-search summary').click();
     const input=page.locator('#guide-search input').first();
     const query=async(q)=>{await input.fill(q); await page.waitForTimeout(1600); const result=await page.locator('#guide-search .pagefind-ui__result-link').evaluateAll(a=>a.map(x=>x.getAttribute('href'))); console.log('QUERY '+q+': '+JSON.stringify(result));return result;};
@@ -46,7 +48,7 @@ const fs = require('node:fs');
     for (const q of ['qzxvbnm','zzzz不存在的词123']) await check('no false positives '+q,async()=>assert.equal((await query(q)).length,0));
     await check('whitespace reset',async()=>{await input.fill('   ');await page.waitForTimeout(600);assert.equal(await input.inputValue(),'');assert.equal(await page.locator('#guide-search .pagefind-ui__result-link').count(),0);});
     await check('keyboard navigation',async()=>{await query('TPER');await input.focus();await input.press('ArrowDown');assert.equal(await page.evaluate(()=>document.activeElement.matches('.pagefind-ui__result-link')),true);});
-    await check('mobile 390px no overlay',async()=>{await page.setViewportSize({width:390,height:844});await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.BolognaChristmasBgm);assert.equal(await page.locator('.christmas-bgm').evaluate(e=>getComputedStyle(e).position==='fixed'),false);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.locator('#ce-posto').screenshot({path:'maintenance-film-mobile.png'});});
+    await check('mobile 390px no overlay',async()=>{await page.setViewportSize({width:390,height:844});await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.BolognaChristmasBgm);assert.equal(await page.locator('.christmas-bgm').evaluate(e=>getComputedStyle(e).position==='fixed'),false);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.locator('#ce-posto').screenshot({path:'maintenance-film-mobile.png'});await page.locator('.christmas-bgm__capsule').click();await page.locator('.christmas-bgm [data-play]').click({timeout:10000});await page.waitForFunction(()=>BolognaChristmasBgm.getState().playing,{},{timeout:15000});await page.evaluate(()=>BolognaChristmasBgm.pause());});
   } finally { await browser.close(); }
   if(errors.length){console.error('Failures: '+errors.join('; '));process.exitCode=1;}
 })().catch(e=>{console.error(e);process.exitCode=1;});
