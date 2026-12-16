@@ -6,10 +6,19 @@ guideSearch.addEventListener('toggle', () => {
     host.textContent = '搜索暂时无法加载，请刷新后重试。';
     return;
   }
+  const normalizeQuery = term => term.trim().replace(/\s+/g, ' ');
+  const searchTerm = term => {
+    const query = normalizeQuery(term);
+    if (/^permesso(?: di soggiorno)?$/i.test(query)) return '居留';
+    // Quote a single complete Latin/alphanumeric token or mixed-script token rather than matching arbitrary prefixes.
+    if (/^[\p{L}\p{N}]+$/u.test(query) && /[a-z]/i.test(query) && query.length >= 3) return '"' + query + '"';
+    return query;
+  };
   new PagefindUI({
     element: '#guide-search',
     bundlePath: '/pagefind/',
     showSubResults: true,
+    processTerm: searchTerm,
     processResult: (result) => {
       const query = host.querySelector('input')?.value.replace(/\s+/g, '') || '';
       if (!/(?:周末|周日).*自习/.test(query) || !result.url?.endsWith('/student-services.html')) return result;
@@ -33,6 +42,22 @@ guideSearch.addEventListener('toggle', () => {
       many_results: '找到 [COUNT] 项结果',
       one_result: '找到 1 项结果',
       searching: '正在搜索…'
+    }
+  });
+  // Reset whitespace-only input before the Pagefind UI's input handler runs.
+  host.addEventListener('input', event => {
+    if (event.target.matches('input[type="text"], input[type="search"]') && !event.target.value.trim()) event.target.value = '';
+  }, true);
+  host.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const input = host.querySelector('input');
+    const links = Array.from(host.querySelectorAll('.pagefind-ui__result-link')).filter(link => link.getClientRects().length);
+    if (!input || !links.length) return;
+    const index = links.indexOf(event.target);
+    if (event.target === input && event.key === 'ArrowDown') { event.preventDefault(); links[0].focus(); }
+    else if (index >= 0) {
+      event.preventDefault();
+      (event.key === 'ArrowUp' ? (links[index - 1] || input) : (links[index + 1] || links[index])).focus();
     }
   });
   guideSearch.dataset.ready = 'true';
