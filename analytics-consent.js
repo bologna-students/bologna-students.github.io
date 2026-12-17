@@ -54,7 +54,7 @@
 
   function safePagePath() {
     var path = window.location.pathname.replace(/\/+$/, "") || "/";
-    var allowedPaths = ["/", "/index.html", "/november-2026.html", "/december-2026.html", "/student-services.html", "/arcade.html", "/privacy.html"];
+    var allowedPaths = ["/", "/index.html", "/november-2026.html", "/december-2026.html", "/student-services.html", "/almaesami-exam-registration-guide.html", "/tper-student-transport-guide.html", "/arcade.html", "/privacy.html"];
     return allowedPaths.indexOf(path) === -1 ? null : path;
   }
 
