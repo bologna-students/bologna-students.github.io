@@ -11,6 +11,7 @@ guideSearch.addEventListener('toggle', () => {
     const query = normalizeQuery(term);
     if (/^permesso(?: di soggiorno)?$/i.test(query)) return '居留';
     if (/^bus pass(?:es)?$/i.test(query)) return 'abbonamento';
+    if (/^tper\s*年票$/i.test(query)) return '"TPER"';
     // Pagefind uses exact phrase mode for outer quotes. Preserve word boundaries
     // between Latin/digit and Han runs so mixed queries remain searchable.
     if (/^[\p{L}\p{N}]+$/u.test(query) && /[a-z]/i.test(query) && query.length >= 3) {
