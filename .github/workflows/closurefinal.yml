@@ -1,0 +1,44 @@
+name: Committed index acceptance
+on:
+  push:
+    branches: [qa/growth-closure-1217]
+    paths: [.github/workflows/closurefinal.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cp .github/growth-independent-1217.cjs "$RUNNER_TEMP/check.cjs"
+      - uses: actions/checkout@v4
+        with:
+          ref: e7c511d2d0382a0f50b739fa6d38e90f813e4814
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 992acd1b46db4fda896c988e605073a3eaf207a7
+          path: site
+          persist-credentials: false
+      - working-directory: site
+        run: |
+          mkdir "$RUNNER_TEMP/index-input"
+          npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund playwright@1.57.0
+          cp student-services.html degree-directory.html life-map.html december-2026.html almaesami-exam-registration-guide.html tper-student-transport-guide.html "$RUNNER_TEMP/index-input/"
+          python3 -m http.server 8764 --bind 127.0.0.1 -d ../base > "$RUNNER_TEMP/base.log" 2>&1 &
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/site.log" 2>&1 &
+          sleep 1
+          NODE_PATH="$RUNNER_TEMP/tools/node_modules" node "$RUNNER_TEMP/check.cjs" | tee "$RUNNER_TEMP/report"
+          python3 - "$RUNNER_TEMP/report" <<'PY'
+          import sys,json
+          rows=[json.loads(l[17:]) for l in open(sys.argv[1]) if l.startswith('SEARCH candidate ')]
+          assert len(rows)==14 and 'failures":0' in open(sys.argv[1]).read()
+          for r in rows:
+              q=r['q']
+              if q in ['TPER','TPER年票','TPER 年票','年票','bus pass','abbonamento','AlmaEsami','AlmaEsami考试','exam registration']:
+                  assert r['distinct'][0]==('/almaesami-exam-registration-guide.html' if q.startswith(('Alma','exam')) else '/tper-student-transport-guide.html'),r
+          PY
