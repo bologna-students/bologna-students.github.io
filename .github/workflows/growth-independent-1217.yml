@@ -1,0 +1,31 @@
+name: Independent growth acceptance
+on:
+  push:
+    branches:
+      - qa/growth-independent-1217
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+      - name: Prepare baseline and candidate index
+        run: |
+          mkdir -p "$RUNNER_TEMP/baseline" "$RUNNER_TEMP/index-input"
+          git archive e7c511d2d0382a0f50b739fa6d38e90f813e4814 | tar x -C "$RUNNER_TEMP/baseline"
+          npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund playwright@1.57.0 pagefind@1.6.0
+          cp student-services.html degree-directory.html life-map.html december-2026.html almaesami-exam-registration-guide.html tper-student-transport-guide.html "$RUNNER_TEMP/index-input/"
+          "$RUNNER_TEMP/tools/node_modules/.bin/pagefind" --site "$RUNNER_TEMP/index-input" --output-path "$RUNNER_TEMP/index-new" --force-language zh
+          diff -qr pagefind "$RUNNER_TEMP/index-new" || true
+          rm -rf pagefind
+          cp -a "$RUNNER_TEMP/index-new" pagefind
+      - name: Independent Chrome checks
+        run: |
+          python3 -m http.server 8764 --bind 127.0.0.1 -d "$RUNNER_TEMP/baseline" > "$RUNNER_TEMP/baseline.log" 2>&1 &
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/candidate.log" 2>&1 &
+          sleep 2
+          NODE_PATH="$RUNNER_TEMP/tools/node_modules" node .github/growth-independent-1217.cjs
