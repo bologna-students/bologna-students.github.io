@@ -1,0 +1,90 @@
+name: Growth closure
+on:
+  push:
+    branches: [qa/growth-closure-1217]
+    paths: [.github/workflows/closure1.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cp .github/growth-independent-1217.cjs "$RUNNER_TEMP/check.cjs"
+      - uses: actions/checkout@v4
+        with:
+          ref: e7c511d2d0382a0f50b739fa6d38e90f813e4814
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3bce06c540ed370db9ce0886aee8f921632e9090
+          path: site
+          persist-credentials: false
+      - working-directory: site
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          def replace(f,a,b):
+              p=Path(f)
+              s=p.read_text()
+              assert s.count(a)==1,(f,a)
+              p.write_text(s.replace(a,b))
+          guides=['almaesami-exam-registration-guide.html','tper-student-transport-guide.html']
+          for f in guides+['student-services.html']:
+              replace(f,'<a href="https://t.me/+','<a data-bologna-analytics="telegram-community" href="https://t.me/+')
+          for f in guides:
+              replace(f,'<h1>','<h1 data-pagefind-weight="100">')
+          replace('analytics-consent.js','"/student-services.html",','"/student-services.html", "/almaesami-exam-registration-guide.html", "/tper-student-transport-guide.html",')
+          replace('guide-search.js',"""return '"TPER"';""",r"""return 'TPER 年票';
+              if (/^almaesami\s*考试$/i.test(query)) return 'AlmaEsami 考试';
+              if (/^(tper|almaesami)$/i.test(query)) return query;""")
+          PY
+          mkdir "$RUNNER_TEMP/index-input"
+          npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund playwright@1.57.0 pagefind@1.6.0
+          cp student-services.html degree-directory.html life-map.html december-2026.html almaesami-exam-registration-guide.html tper-student-transport-guide.html "$RUNNER_TEMP/index-input/"
+          mv pagefind "$RUNNER_TEMP/old"
+          "$RUNNER_TEMP/tools/node_modules/.bin/pagefind" --site "$RUNNER_TEMP/index-input" --output-path pagefind --force-language zh
+          git add -- pagefind analytics-consent.js guide-search.js student-services.html *-guide.html
+          git diff --cached --stat
+          git diff --cached --check
+          git diff --cached --binary > "$RUNNER_TEMP/result.patch"
+          python3 -m http.server 8764 --bind 127.0.0.1 -d ../base > "$RUNNER_TEMP/base.log" 2>&1 &
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/site.log" 2>&1 &
+          sleep 1
+          NODE_PATH="$RUNNER_TEMP/tools/node_modules" node "$RUNNER_TEMP/check.cjs" | tee "$RUNNER_TEMP/report"
+          python3 - "$RUNNER_TEMP/report" <<'PY'
+          import sys,json
+          rows=[json.loads(l[17:]) for l in open(sys.argv[1]) if l.startswith('SEARCH candidate ')]
+          assert len(rows)==14 and 'failures":0' in open(sys.argv[1]).read()
+          for r in rows:
+              q=r['q']
+              if q in ['TPER','TPER年票','TPER 年票','年票','bus pass','abbonamento','AlmaEsami','AlmaEsami考试','exam registration']:
+                  assert r['distinct'][0]==('/almaesami-exam-registration-guide.html' if q.startswith(('Alma','exam')) else '/tper-student-transport-guide.html'),r
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified
+          path: ${{ runner.temp }}/result.patch
+          retention-days: 1
+  sync:
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3bce06c540ed370db9ce0886aee8f921632e9090
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified
+      - run: |
+          git apply --index result.patch
+          git diff --cached --check
+          git diff --cached --name-only | grep -Ev '^(pagefind/|analytics-consent.js$|guide-search.js$|student-services.html$|almaesami-exam-registration-guide.html$|tper-student-transport-guide.html$)' && exit 1
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Track consented community clicks and prioritize dedicated guides in the refreshed search index'
+          git push origin HEAD:refs/heads/growth/discovery-1217
