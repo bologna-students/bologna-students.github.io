@@ -30,6 +30,28 @@
   min-width: 0;
 }
 
+#guide-search.community-query .pagefind-ui__drawer {
+  display: none;
+}
+
+#guide-search .community-search-result {
+  padding: 1rem 0;
+  line-height: 1.6;
+}
+
+#guide-search .community-search-result p {
+  margin: .25rem 0;
+  font-size: .95rem;
+}
+
+#guide-search .community-search-result a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--red-dark);
+  font-weight: 700;
+}
+
 #public-guide-search {
   min-width: 0;
   margin: 0;
