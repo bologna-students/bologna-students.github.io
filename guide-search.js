@@ -1,5 +1,5 @@
 const guideSearch = document.querySelector('#public-guide-search');
-guideSearch.addEventListener('toggle', () => {
+function initializeGuideSearch() {
   if (!guideSearch.open || guideSearch.dataset.ready) return;
   const host = document.querySelector('#guide-search');
   if (typeof PagefindUI !== 'function') {
@@ -67,4 +67,6 @@ guideSearch.addEventListener('toggle', () => {
     }
   });
   guideSearch.dataset.ready = 'true';
-});
+}
+guideSearch.addEventListener('toggle', initializeGuideSearch);
+initializeGuideSearch();
