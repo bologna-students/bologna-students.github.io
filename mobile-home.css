@@ -361,7 +361,7 @@
 @media (min-width: 960px) {
   body .top-layout {
     grid-template-columns: minmax(0,1.55fr) minmax(375px,1fr);
-    grid-template-areas: "brand dates" "services community" "tools tools" "partners partners";
+    grid-template-areas: "brand dates" "services community" "tools tools";
     align-items: start;
     gap: 24px 48px;
   }
@@ -377,14 +377,9 @@
   .home-core-flow .home-christmas-entry { grid-column: 1/-1; max-width: none; width: 100%; margin: 0; }
   .home-core-flow .home-feature-links { grid-column: 1/-1; order: 1; }
   .home-core-flow .campus-film { margin: 0; }
-  .top-layout .sponsor-hero {
-    width: 100%; background: none; box-shadow: none; border: 0;
-    border-top: 1px solid var(--line); border-radius: 0; padding: 16px 0;
-  }
-  .sponsor-hero .sponsor-hero-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .sponsor-hero .sponsor-hero-card { background: none; border: 0; min-height: 60px; }
-  .sponsor-hero .sponsor-hero-logo { width: 53px; height: 40px; }
 }
+/* The homepage main contains only the seasonal interlude. */
+html:not(.halloween-edition) .top-layout ~ #main-content { padding-block: 0; }
 @media (max-width: 959px) {
   .top-layout .hero-copy { max-width: none; }
   .hero-copy #public-guide-search { margin: 6px 0 8px; }
