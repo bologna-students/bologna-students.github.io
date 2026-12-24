@@ -308,3 +308,93 @@
     transform: none;
   }
 }
+
+/* Student services and calendar share rows; culture and credits span both columns. */
+#public-guide-search summary { display: none; }
+#public-guide-search .pagefind-ui {
+  --pagefind-ui-scale: .85;
+  --pagefind-ui-background: #fffdf8;
+  --pagefind-ui-border: #c9b8a5;
+  --pagefind-ui-text: #553528;
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 12px;
+}
+#guide-search .pagefind-ui__search-input { font-size: 16px; font-weight: 400; }
+#guide-search .pagefind-ui__search-input::placeholder { opacity: 1; color: #766458; }
+#guide-search .pagefind-ui__result { overflow-wrap: anywhere; }
+.top-layout .mobile-shortcuts { display: block; margin: 0; }
+.service-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #c9b8a5;
+}
+.service-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font: 600 23px/1.3 Georgia, "Noto Serif SC", "Songti SC", serif;
+}
+.service-heading a, .guide-links a, .reminder-list a:not([hidden]) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--red-dark);
+  font-size: 13px;
+  text-decoration: none;
+}
+.top-layout :is(.service-heading,.guide-links,.reminder-list) a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reminder-list a:not([hidden]) {
+  min-height: 55px;
+  color: var(--ink);
+  font-size: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.reminder-list time { flex: 0 0 88px; color: var(--red); font: italic 20px Georgia, serif; }
+.guide-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 20px; }
+.guide-links a { gap: 7px; border-bottom: 1px solid var(--line); min-height: 60px; font-size: 17px; }
+.guide-links small { color: var(--muted); font-size: 11px; }
+.top-layout .home-community-section { background: #fffcf5; padding: 20px; }
+.top-layout .film-copy h2, .top-layout .film-copy h2 i { color: #fff6e6; }
+@media (min-width: 960px) {
+  body .top-layout {
+    grid-template-columns: minmax(0,1.55fr) minmax(375px,1fr);
+    grid-template-areas: "brand dates" "services community" "tools tools" "partners partners";
+    align-items: start;
+    gap: 24px 48px;
+  }
+  .hero-copy #public-guide-search { margin-top: 20px; }
+  .home-reminders { grid-area: dates; padding-top: 10px; }
+  .top-layout .mobile-shortcuts { grid-area: services; }
+  .home-community-section { grid-area: community; }
+  .top-layout .home-core-flow {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 18px 26px;
+  }
+  .home-core-flow .home-christmas-entry { grid-column: 1/-1; max-width: none; width: 100%; margin: 0; }
+  .home-core-flow .home-feature-links { grid-column: 1/-1; order: 1; }
+  .home-core-flow .campus-film { margin: 0; }
+  .top-layout .sponsor-hero {
+    width: 100%; background: none; box-shadow: none; border: 0;
+    border-top: 1px solid var(--line); border-radius: 0; padding: 16px 0;
+  }
+  .sponsor-hero .sponsor-hero-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .sponsor-hero .sponsor-hero-card { background: none; border: 0; min-height: 60px; }
+  .sponsor-hero .sponsor-hero-logo { width: 53px; height: 40px; }
+}
+@media (max-width: 959px) {
+  .top-layout .hero-copy { max-width: none; }
+  .hero-copy #public-guide-search { margin: 6px 0 8px; }
+  .service-heading h2 { font-size: 18px; }
+  .reminder-list a:not(:first-child) { display: none; }
+  .reminder-list a:not([hidden]), .guide-links a { min-height: 44px; font-size: 14px; }
+  .reminder-list time { flex-basis: 70px; font-size: 17px; }
+  .guide-links { column-gap: 8px; }
+  .guide-links small { font-size: 10px; }
+  .top-layout .home-community-section { padding: 11px; margin: 10px 0; }
+  .home-community-actions { display: flex; margin-top: 6px; }
+  .home-community-actions a { width: auto; padding-inline: 10px; font-size: 12px; }
+}
